@@ -303,17 +303,24 @@ try {
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
         " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
-    // collar rib (user 2026-11-28): logo light blue at the bottom -> logo navy -> body smoky navy at the top; each band
-    // gets the gradient over its own height (default left -> right, turned upright like the squares)
-    var yg = doc.gradients.add(); yg.name = "ALFA Forma Yaka Geçişi"; yg.type = GradientType.LINEAR;
-    yg.gradientStops[0].rampPoint = 0; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = LOGO.light;
-    yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = C.body;
-    var ym = yg.gradientStops.add(); ym.rampPoint = 50; ym.midPoint = 50; ym.color = LOGO.navy;
-    var bands = [[frontBand, AF, "Ön yaka ribanası"], [backBand, AB, "Arka yaka ribanası"]];
+    // collar rib (user 2026-11-28): across the rib, from its lower (outer) edge to its upper (inner) edge: logo light
+    // blue -> logo navy -> body smoky navy, the same all round the collar (a top-to-bottom gradient over the band's
+    // height changed colour along the band instead). Made as a disc on the collar circle's centre with a radial
+    // gradient (Illustrator centres it on the disc and runs it to the rim), clipped to the band; stops at the rib's radii.
+    var bands = [[frontBand, AF, FN.c, FN.R, FO, "Ön"], [backBand, AB, BN.c, BN.R, BO, "Arka"]];
     for (var i = 0; i < 2; i++) {
+        var B = bands[i], rin = B[3] / B[4] * 100;
+        var yg = doc.gradients.add(); yg.name = "ALFA Forma " + B[5] + " Yaka Geçişi"; yg.type = GradientType.RADIAL;
+        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = C.body;
+        yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = LOGO.light;
+        var ym = yg.gradientStops.add(); ym.rampPoint = (rin + 100) / 2; ym.midPoint = 50; ym.color = LOGO.navy;
         var yc = new GradientColor(); yc.gradient = yg;
-        draw(Ly, bands[i][0], bands[i][1], { fill: yc, name: bands[i][2] })
-            .rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom -> top
+        var g = Ly.groupItems.add(); g.name = B[5] + " yaka ribanası";
+        var b0 = [B[2][0], B[2][1] - B[4]];
+        draw(g, new PB(b0).arc(B[2], B[4], -Math.PI / 2, 1.5 * Math.PI).close(), B[1], { fill: yc, name: "Yaka gecis dairesi" });
+        // letters and spaces only (SVG reference bug, see the pattern clip)
+        draw(g, B[0], B[1], { fill: null, name: (i ? "Arka" : "On") + " yaka kirpma" });
+        g.clipped = true;
     }
     draw(Lp, frontPipe, AF, { fill: C.piping, name: "Ön yaka biyesi" });
     draw(Lp, backPipe, AB, { fill: C.piping, name: "Arka yaka biyesi" });
@@ -338,7 +345,7 @@ try {
         var it = doc.pathItems[i], pp = it.pathPoints, ax = pp[0].anchor[0] < (AF + AB) / 2 ? AF : AB;
         for (var k = 0; k < pp.length; k++) {
             all.push(pp[k].anchor, pp[k].leftDirection, pp[k].rightDirection);
-            if (it.layer.name == "Gövde" || it.layer.name == "Desen") continue;
+            if (it.layer.name == "Gövde" || it.layer.name == "Desen" || it.name == "Yaka gecis dairesi") continue;  // clipped fills
             var q = [-Math.abs(pp[k].anchor[0] - ax), pp[k].anchor[1]];
             if (-q[0] >= HW - 1e-6) worstUp = Math.max(worstUp, dot(sub(q, HPS), up));
         }
