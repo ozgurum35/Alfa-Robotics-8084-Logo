@@ -303,16 +303,16 @@ try {
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
         " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
-    // collar rib (user 2026-11-28): across the rib, from its lower (outer) edge to its upper (inner) edge: logo light
-    // blue -> logo navy -> body smoky navy, the same all round the collar (a top-to-bottom gradient over the band's
+    // collar rib (user 2026-11-28): across the rib, from its lower (outer) edge to its upper (inner) edge: body smoky
+    // navy -> logo navy -> logo light blue, the same all round the collar (a top-to-bottom gradient over the band's
     // height changed colour along the band instead). Made as a disc on the collar circle's centre with a radial
     // gradient (Illustrator centres it on the disc and runs it to the rim), clipped to the band; stops at the rib's radii.
     var bands = [[frontBand, AF, FN.c, FN.R, FO, "Ön"], [backBand, AB, BN.c, BN.R, BO, "Arka"]];
     for (var i = 0; i < 2; i++) {
         var B = bands[i], rin = B[3] / B[4] * 100;
         var yg = doc.gradients.add(); yg.name = "ALFA Forma " + B[5] + " Yaka Geçişi"; yg.type = GradientType.RADIAL;
-        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = C.body;
-        yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = LOGO.light;
+        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = LOGO.light;
+        yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = C.body;
         var ym = yg.gradientStops.add(); ym.rampPoint = (rin + 100) / 2; ym.midPoint = 50; ym.color = LOGO.navy;
         var yc = new GradientColor(); yc.gradient = yg;
         var g = Ly.groupItems.add(); g.name = B[5] + " yaka ribanası";
