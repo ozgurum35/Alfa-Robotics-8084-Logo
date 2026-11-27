@@ -3,6 +3,7 @@
 //   SRC  - copy of the 2024 jersey .ai (the original is never opened for writing)
 //   OUT  - output .ai path (a PDF is saved next to it)
 //   EMB  - back emblem variant folder: "Koyu zemin" (chosen, 2026-11-27) or "Tek renk beyaz"
+#include "D:/CLAUDE/Alfa Logo/kaynak/bayrak_geo.jsx"
 var VER = "v11.1";
 var FAM = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/" + VER + " surum ailesi/";
 var LOGOS = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";  // per-company logo folders (local only)
@@ -94,53 +95,6 @@ function fit(it, w, h, cx, cy) {  // uniform scale to width w (or height h) and 
     return s;
 }
 
-// --- Turkish flag (Türk Bayrağı Tüzüğü): G height, L = 1.5 G; outer crescent circle centre 1/2 G from the hoist,
-// diameter 1/2 G; inner circle centre 1/16 G further, diameter 2/5 G; star circle diameter 1/4 G, its left edge
-// 1/3 G from the left edge of the inner circle; one star point towards the hoist on the centre line.
-function arc(cx, cy, r, a0, a1) {  // anchors with handles; angles in degrees, counter-clockwise when a1 > a0
-    var n = Math.ceil(Math.abs(a1 - a0) / 90), d = (a1 - a0) / n, k = 4 / 3 * Math.tan(d * Math.PI / 720), pts = [];
-    for (var i = 0; i <= n; i++) {
-        var a = (a0 + d * i) * Math.PI / 180, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-        var tx = -Math.sin(a) * r * k, ty = Math.cos(a) * r * k;
-        pts.push({ p: [x, y], i: [x - tx, y - ty], o: [x + tx, y + ty] });
-    }
-    return pts;
-}
-function bezPath(layer, pts) {
-    var p = layer.pathItems.add();
-    for (var i = 0; i < pts.length; i++) {
-        var q = p.pathPoints.add();
-        q.anchor = pts[i].p; q.leftDirection = pts[i].i || pts[i].p; q.rightDirection = pts[i].o || pts[i].p;
-        q.pointType = PointType.CORNER;
-    }
-    p.closed = true; p.stroked = false;
-    return p;
-}
-function flag(layer, x0, ytop, G, red, white) {
-    var cy = ytop - G / 2;
-    var bg = layer.pathItems.rectangle(ytop, x0, 1.5 * G, G);
-    bg.stroked = false; bg.fillColor = red; bg.name = "Zemin";
-    // crescent: outer circle (c 0.5, r 0.25) minus inner circle (c 0.5625, r 0.2); tips at x 0.71125
-    var xo = x0 + 0.5 * G, ro = 0.25 * G, xi = x0 + 0.5625 * G, ri = 0.2 * G;
-    var xt = (ro * ro - ri * ri + xi * xi - xo * xo) / (2 * (xi - xo)), yt = Math.sqrt(ro * ro - (xt - xo) * (xt - xo));
-    var ao = Math.atan2(yt, xt - xo) * 180 / Math.PI, ai = Math.atan2(yt, xt - xi) * 180 / Math.PI;
-    var outer = arc(xo, cy, ro, ao, 360 - ao), inner = arc(xi, cy, ri, -ai, -360 + ai);
-    // join: the outer arc ends at the lower tip where the inner arc starts (corner, both handles kept)
-    outer[outer.length - 1].o = inner[0].o; inner.shift();
-    outer[0].i = inner[inner.length - 1].i; inner.pop();
-    var cr = bezPath(layer, outer.concat(inner));
-    cr.fillColor = white; cr.name = "Ay";
-    // star: regular five-pointed star, inner radius R cos72 / cos36
-    var R = G / 8, r = R * Math.cos(72 * Math.PI / 180) / Math.cos(36 * Math.PI / 180), sx = xi - ri + G / 3 + R, sp = [];
-    for (var i = 0; i < 10; i++) {
-        var a = Math.PI + i * Math.PI / 5, rr = i % 2 ? r : R;
-        sp.push({ p: [sx + rr * Math.cos(a), cy + rr * Math.sin(a)] });
-    }
-    var st = bezPath(layer, sp);
-    st.fillColor = white; st.name = "Yıldız";
-    return [bg, cr, st];
-}
-
 function main() {
     var doc = app.open(new File(SRC));
     var L = doc.layers[0];
@@ -203,15 +157,14 @@ function main() {
     fit(fy, 0, 44, 2 * AX_F - 135, -188);
     LOG.push("FYEV " + bnd(fy).join(", "));
 
-    // 5. Turkish flag, G 30 pt (45 x 30 pt), centred where the circular flag was
+    // 5. Turkish flag, round badge (user: crescent and star to the standard, in a circle): circle diameter G = 40 pt,
+    //    the school badge's diameter, mirrored about the front axis, same height
     var FL = doc.layers.add(); FL.name = "Türk Bayrağı";
     // #E30A17 converted by Illustrator to the document CMYK profile (0.4/99/95.6/0.2), rounded
     var red = new CMYKColor(); red.cyan = 0; red.magenta = 99; red.yellow = 96; red.black = 0;
     var sw = doc.swatches.add(); sw.name = "Türk Bayrağı Kırmızısı"; sw.color = red;
     var white = new CMYKColor(); white.cyan = white.magenta = white.yellow = white.black = 0;
-    var G = 30, f = flag(FL, AX_F + OFF - 0.75 * G, -179 + G / 2, G, sw.color, white);
-    var fg = FL.groupItems.add(); fg.name = "Türk Bayrağı (Tüzük oranları, G = " + G + " pt)";
-    for (var i = 0; i < f.length; i++) f[i].move(fg, ElementPlacement.PLACEATBEGINNING);  // red field at the back
+    var sb = bnd(school), fg = turkFlag(FL, AX_F + OFF, (sb[1] + sb[3]) / 2, sb[2] - sb[0], sw.color, white, true);
     var c = sw.color; LOG.push("bayrak kırmızısı CMYK " + [c.cyan, c.magenta, c.yellow, c.black].join("/") + " | bayrak " + bnd(fg).join(", "));
 
     // all vector: no raster / placed images, no live text
