@@ -219,23 +219,38 @@ function drawView(front, raglan, Lc, Ll, Ls) {
     line(Ls, [-a[0], a[1]], [-b[0], b[1]], { stroke: C.stitch, w: 1.2, dash: [6, 4] });
 }
 
-function sleeveGuide(L, mirrorX, label) {  // 8 x 8 cm logo area on a sleeve, rotated with it
+function sleeveGuide(L, mirrorX, label) {  // 8 x 5 cm sleeve sponsor area, rotated with the sleeve
     var c = add(add(G.SP, mul(G.dir, M.SL * 0.55)), mul(G.nrm, M.SO * 0.45));
     if (mirrorX) c = [-c[0], c[1]];
     var g = L.groupItems.add();
-    draw(g, rectNodes(c[0] - 4, c[1] - 4, c[0] + 4, c[1] + 4), true, { stroke: C.guide, w: 2, dash: [10, 6] });
+    draw(g, rectNodes(c[0] - 4, c[1] - 2.5, c[0] + 4, c[1] + 2.5), true, { stroke: C.guide, w: 2, dash: [10, 6] });
     g.rotate(mirrorX ? M.SA : -M.SA);
     text(L, label, [c[0], c[1] + 5.2], 22, C.guide);
 }
-function dimH(L, x0, x1, y, label) {
+function dimH(L, x0, x1, y, label, lx) {  // lx: label centre x (default: middle)
     line(L, [x0, y], [x1, y], { stroke: C.dim, w: 1.5 });
     line(L, [x0, y - 0.8], [x0, y + 0.8], { stroke: C.dim, w: 1.5 }); line(L, [x1, y - 0.8], [x1, y + 0.8], { stroke: C.dim, w: 1.5 });
-    text(L, label, [(x0 + x1) / 2, y - 0.6], 26, C.dim);
+    text(L, label, [lx === undefined ? (x0 + x1) / 2 : lx, y - 0.6], 26, C.dim);
 }
 function dimV(L, x, y0, y1, label) {
     line(L, [x, y0], [x, y1], { stroke: C.dim, w: 1.5 });
     line(L, [x - 0.8, y0], [x + 0.8, y0], { stroke: C.dim, w: 1.5 }); line(L, [x - 0.8, y1], [x + 0.8, y1], { stroke: C.dim, w: 1.5 });
     var t = text(L, label, [x - 1, (y0 + y1) / 2], 26, C.dim); t.rotate(90);
+}
+
+// print areas (shared by the flats and the pattern pieces; same coordinate frame).
+// Sizes: TUSEMSPOR "Formada logo yerlesimi" typical values (chest sponsor 20x8, back under number 12x4,
+// sleeve 8x5, under collar 5x3); positions kept 3+ cm clear of collar, raglan/side seams and hem.
+function frontAreas(Lg, Ln) {
+    guideRect(Lg, 3, 15, 13, 25, "Takım logosu\n(sol göğüs) 10 × 10", C.guide);
+    guideRect(Lg, -10, 27, 10, 35, "Göğüs sponsoru 20 × 8 cm", C.guide);
+    guideRect(Ln, -5, 38, 5, 48, "Ön numara\n10 cm", C.dim);
+}
+function backAreas(Lg, Ln) {
+    guideRect(Lg, -2.5, M.BND + 1.5, 2.5, M.BND + 4.5, "Yaka altı 5 × 3", C.guide, M.BND + 6);
+    guideRect(Ln, -12, 12, 12, 19, "Oyuncu adı  24 × 7 cm", C.dim);
+    guideRect(Ln, -12, 21, 12, 46, "Numara\n25 cm yükseklik", C.dim);
+    guideRect(Lg, -6, 48, 6, 52, "Sırt altı sponsoru 12 × 4", C.guide);
 }
 
 // ---- one file ----
@@ -255,19 +270,14 @@ function build(kind) {
         drawView(front, raglan, Lc, Ll, Ls);
         text(Li, front ? "ÖN" : "ARKA", [0, M.LEN + 6], 90, C.line);
         if (front) {
-            guideRect(Lg, 5, 17, 15, 27, "Sol göğüs\n10 × 10 cm", C.guide);
-            guideRect(Lg, -14, 17, 14, 52, "Ön orta (büyük baskı)\n28 × 35 cm", C.guide, 47.5);
-            sleeveGuide(Lg, false, "Kol 8 × 8 cm"); sleeveGuide(Lg, true, "Kol 8 × 8 cm");
-            guideRect(Ln, -5, 30, 5, 40, "Ön numara\n10 cm", C.dim);
-            dimH(Ld, -M.UX, M.UX, M.UY + 2.5, "Göğüs genişliği " + 2 * M.UX + " cm (koltuk altının 2,5 cm altı)");
+            frontAreas(Lg, Ln);
+            sleeveGuide(Lg, false, "Kol sponsoru 8 × 5"); sleeveGuide(Lg, true, "Kol sponsoru 8 × 5");
+            dimH(Ld, -M.UX, M.UX, M.UY + 2.5, "Göğüs " + 2 * M.UX + " cm", 18);
             dimH(Ld, -M.NW, M.NW, -3, "Yaka " + 2 * M.NW + " cm");
             dimV(Ld, -M.UX - 4, 0, M.LEN, "Boy " + M.LEN + " cm (omuz üstünden)");
         } else {
-            guideRect(Lg, -4, M.BND + 2, 4, M.BND + 6, "Ense 8 × 4 cm", C.guide);
-            guideRect(Lg, -15, 8, 15, 48, "Sırt (büyük baskı)\n30 × 40 cm", C.guide, 44);
-            sleeveGuide(Lg, false, "Kol 8 × 8 cm"); sleeveGuide(Lg, true, "Kol 8 × 8 cm");
-            guideRect(Ln, -15, 9, 15, 16, "Oyuncu adı  30 × 7 cm", C.dim);
-            guideRect(Ln, -15, 18, 15, 43, "Numara\n25 cm yükseklik", C.dim);
+            backAreas(Lg, Ln);
+            sleeveGuide(Lg, false, "Kol sponsoru 8 × 5"); sleeveGuide(Lg, true, "Kol sponsoru 8 × 5");
             dimH(Ld, -M.SH, M.SH, -3, "Omuz " + 2 * M.SH + " cm");
             var k = add(G.SP, mul(G.nrm, -1.5)), e = add(G.ST, mul(G.nrm, -1.5));
             line(Ld, k, e, { stroke: C.dim, w: 1.5 });
@@ -279,7 +289,7 @@ function build(kind) {
     var info = (raglan ? "ALFA Robotics 8084 – Forma şablonu – SÜBLİMASYON\nRaglan kol, bisiklet yaka · M beden · ölçek 1:1 · ölçüler cm"
                        : "ALFA Robotics 8084 – Forma şablonu – HAZIR TİŞÖRT (DTF / serigrafi / nakış)\nTakma kol, bisiklet yaka · M beden · ölçek 1:1 · ölçüler cm") +
         "\nKatmanlar: Renk alanları (renkleri buradan değiştirin) · Çizgiler · Dikiş izleri · Baskı alanları / Ad - Numara / Ölçüler / Bilgi (yazdırılmaz)" +
-        "\nBaskı alanları yaygın uygulama ölçüleridir; baskıdan önce baskı firmasının alan ve ölçü tablosuyla karşılaştırın." +
+        "\nBaskı alanları yaygın uygulama ölçüleridir (sponsor ölçüleri: TUSEMSPOR logo yerleşimi rehberi); baskıdan önce baskı firmasının tablosuyla karşılaştırın, her bedende kontrol edin." +
         (raglan ? "\nSüblimasyon: desen kesim kalıbının taşma çizgisine kadar uzatılır. Kalıp parçaları ikinci çalışma yüzeyindedir (referans; kesin kalıp baskı firmasından alınır)."
                 : "\nHazır tişört: baskı yalnız baskı alanlarına yapılır; dikiş, yaka ve kol ağzına 2 cm'den yakın baskı yapılmaz.");
     text(Li, info, [-M.UX - 8, M.LEN + 14], 30, C.line, Justification.LEFT);
@@ -320,17 +330,19 @@ function piece(Lp, Lb, nodes, label, count, grain) {
     var cut = offsetOf(net, 1); cut.zOrder(ZOrderMethod.SENDTOBACK); styleIt(cut, { fill: C.white, stroke: C.cut, w: 2.5, name: label + " – kesim çizgisi (+1 cm dikiş payı)" });
     var bl = offsetOf(net, 2.5); bl.move(Lb, ElementPlacement.PLACEATEND);
     styleIt(bl, { fill: C.bleed, stroke: C.bleedLine, w: 1, name: label + " – baskı taşması (+1,5 cm)" });
+    var sf = offsetOf(net, -2); styleIt(sf, { stroke: C.dim, w: 1.2, dash: [3, 4], name: label + " – güvenli alan (-2 cm)" });
     var g = net.geometricBounds, cx = (g[0] + g[2]) / 2 / CM - OX / CM, cy = (OY - (g[1] + g[3]) / 2) / CM;
-    text(Lp, label + "\n" + count, [cx, cy - 2], 40, C.cut);
-    if (grain) {  // grain line (düz boy) arrow
-        line(Lp, [cx, cy + 3], [cx, cy + 15], { stroke: C.cut, w: 2 });
-        draw(Lp, [N([cx, cy + 3]), N([cx - 0.8, cy + 4.5]), N([cx + 0.8, cy + 4.5])], true, { fill: C.cut });
-        draw(Lp, [N([cx, cy + 15]), N([cx - 0.8, cy + 13.5]), N([cx + 0.8, cy + 13.5])], true, { fill: C.cut });
-    }
+    if (!grain) { text(Lp, label + " · " + count, [cx, cy - 0.5], 34, C.cut); return; }
+    // label and grain line (düz boy) in the lower part of the piece, clear of the print areas
+    var h = (g[1] - g[3]) / CM, ly = cy + h * 0.28, ax = cx + 8;
+    text(Lp, label + "\n" + count, [cx, ly - 1], 40, C.cut);
+    line(Lp, [ax, ly - 6], [ax, ly + 4], { stroke: C.cut, w: 2 });
+    draw(Lp, [N([ax, ly - 6]), N([ax - 0.8, ly - 4.5]), N([ax + 0.8, ly - 4.5])], true, { fill: C.cut });
+    draw(Lp, [N([ax, ly + 4]), N([ax - 0.8, ly + 2.5]), N([ax + 0.8, ly + 2.5])], true, { fill: C.cut });
 }
 function pattern(b1) {
     var Lb = layer("Kalıp – baskı taşması"), Lp = layer("Kalıp – çizgiler");
-    Lb.zOrder(ZOrderMethod.SENDTOBACK);
+    Lp.zOrder(ZOrderMethod.SENDTOBACK); Lb.zOrder(ZOrderMethod.SENDTOBACK);  // guide layers stay above the white pieces
     var top = (b1[3] / CM) * -1 + 30;  // cm below the first artboard
     // front piece: CF neck -> R -> armpit -> side -> hem
     var fr = split(G.FN, G.tF)[1];  // R -> CF
@@ -358,17 +370,45 @@ function pattern(b1) {
     LOG.push("kalıp: raglan dikişi ön " + Lf.toFixed(2) + " / arka " + Lbk.toFixed(2) + " cm, kol boyu (orta) " + SLC.toFixed(2) +
         " cm, yaka dikişi " + neck.toFixed(2) + " cm, ribana " + ribL.toFixed(2) + " cm");
 
+    // notches (çentik): matching points across seams; single = front, double = back
+    function tAt(P, d) { var s = 0, q = bez(P, 0); for (var i = 1; i <= 400; i++) { var r = bez(P, i / 400); s += len(sub(r, q)); q = r; if (s >= d) return i / 400; } return 1; }
+    function notch(P, d, mx, dbl) {
+        var t = tAt(P, d), q = bez(P, t), tg = sub(bez(P, Math.min(t + 0.01, 1)), bez(P, Math.max(t - 0.01, 0)));
+        tg = mul(tg, 1 / len(tg)); var n = [tg[1], -tg[0]];
+        var offs = dbl ? [-0.35, 0.35] : [0];
+        for (var k = 0; k < offs.length; k++) {
+            var c = add(q, mul(tg, offs[k])), a = add(c, mul(n, -1.2)), b = add(c, mul(n, 1.2));
+            if (mx) { a = [-a[0], a[1]]; b = [-b[0], b[1]]; }
+            line(Lp, a, b, { stroke: C.cut, w: 2, name: "Çentik" });
+        }
+    }
+    var NR = 12, SIDE = [[M.UX, M.UY], [M.UX, M.UY], [M.UX, M.UY + 40], [M.UX, M.UY + 40]];
+    var Lg = doc.layers.getByName("Baskı alanları (yazdırılmaz)"), Ln = doc.layers.getByName("Ad - Numara (yazdırılmaz)");
     OY = -top * CM;
     OX = 0;          piece(Lp, Lb, front, "ÖN", "1 adet", true);
+    notch(G.PF, NR, false, false); notch(G.PF, NR, true, false); notch(SIDE, 20, false, false); notch(SIDE, 20, true, false);
+    frontAreas(Lg, Ln);
     OX = 70 * CM;    piece(Lp, Lb, back, "ARKA", "1 adet", true);
-    OX = 135 * CM;   piece(Lp, Lb, sleeve, "SAĞ KOL", "1 adet", true);
-    OX = 180 * CM;   piece(Lp, Lb, mirrorAll(sleeve), "SOL KOL", "1 adet", true);
+    notch(G.PB, NR, false, true); notch(G.PB, NR, true, true); notch(SIDE, 20, false, true); notch(SIDE, 20, true, true);
+    backAreas(Lg, Ln);
+    var sx = [135, 180];
+    for (var q = 0; q < 2; q++) {
+        var mx = q == 1;
+        OX = sx[q] * CM; piece(Lp, Lb, mx ? mirrorAll(sleeve) : sleeve, mx ? "SOL KOL" : "SAĞ KOL", "1 adet", true);
+        notch(Sf, NR, mx, false); notch(Sb, NR, mx, true);
+        var cy = SLC * 0.62, f = bez(Sf, 0.5), b2 = bez(Sb, 0.5);
+        guideRect(Lg, -4, cy - 2.5, 4, cy + 2.5, "Kol sponsoru 8 × 5", C.guide);
+        text(Lp, "ön", [(mx ? -1 : 1) * (f[0] + 3.5), f[1]], 30, C.cut);
+        text(Lp, "arka", [(mx ? -1 : 1) * (b2[0] - 4), b2[1]], 30, C.cut);
+        text(Lp, "omuz", [0, 2.5], 30, C.cut);
+    }
     OX = 135 * CM; OY = -(top + 48) * CM;
     piece(Lp, Lb, rectNodes(-ribL / 2 + 22.5, 0, ribL / 2 + 22.5, 2 * M.RIB), "YAKA RİBANASI (2 kat)", "1 adet", false);
     OX = 0; OY = -top * CM;
     var Li = doc.layers.getByName("Bilgi (yazdırılmaz)");
-    text(Li, "KESİM KALIBI (referans, M beden, 1:1) · kesikli = dikiş çizgisi · kalın = kesim çizgisi (+1 cm dikiş payı) · mavi bant = baskı taşması (+1,5 cm; desen buraya kadar uzatılır)\n" +
-        "Kesin kalıp ve kumaş çekme payı baskı firmasından alınmalıdır; bu parçalar yerleşim ve tasarım içindir.", [-30, -8], 34, C.line, Justification.LEFT);
+    text(Li, "KESİM KALIBI (referans, M beden, 1:1) · kesikli = dikiş çizgisi · kalın = kesim çizgisi (+1 cm dikiş payı) · mavi bant = baskı taşması (+1,5 cm; desen buraya kadar uzatılır) · pembe noktalı = güvenli alan (dikişe 2 cm; logo, yazı, numara içinde kalır)\n" +
+        "Çentikler: tek = ön, çift = arka dikiş; desen çizgileri dikişte bu noktalarda hizalanır. Sağ ve sol kol ayrı parçadır, her biri ayrı kontrol edilir (ön/arka kenar yazılı).\n" +
+        "Dikiş payı, güvenli alan ve kalıp modele, bedene ve üretim sistemine göre değişir: kesin değerler baskı firmasından alınır. Yerleşim her bedende ayrıca kontrol edilir.", [-30, -8], 34, C.line, Justification.LEFT);
     // second artboard round the pattern
     var b = null;
     var items = [Lp, Lb];
