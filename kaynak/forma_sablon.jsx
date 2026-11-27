@@ -4,7 +4,7 @@
 //  - body: mirrored about the axis; straight shoulder + circular round tangent to the straight sleeve edge;
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
-//  - piping: filled 1 pt strips ending exactly on the shoulder line / sleeve edges; collar cyan, sleeves logo navy
+//  - collar rib and cuff bands logo navy; cyan 1 pt piping on their edges, ending exactly on the shoulder line / sleeve edges
 //  - front square pattern (user 2026-11-27/28, from the 2024 forma): 6 per row, 4 rows, whole squares at the side seams
 //    and in the bottom row, cut parallel to the shoulder line and to the collar, light blue -> navy -> smoky navy (see below)
 // Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
@@ -146,14 +146,18 @@ var frontBand = bottomArcBack(bottomArc(new PB(HPS).line(FCO), FN.c, FO, FCO, mx
 var BO = BN.R + T, BCO = shoulderPt(BN.c, BO);
 var backBand = bottomArcBack(bottomArc(new PB(HPS), BN.c, BN.R, HPS, mxp(HPS)).line(mxp(BCO)), BN.c, BO, mxp(BCO), BCO).close();
 
-// ---- piping strips (PIPE wide, centred on the rib's outer edge / 4.4 pt inside the cuff) ----
+// ---- piping strips (PIPE wide, centred on the rib's outer edge / on the cuff band's upper edge) ----
 // collar piping: removed, then brought back by the user (2026-11-28)
 function ringStrip(c, R) {                        // arc strip between R -+ PIPE/2, cut exactly by both shoulder lines
     var a = shoulderPt(c, R - PIPE / 2), b = shoulderPt(c, R + PIPE / 2);
     return bottomArcBack(bottomArc(new PB(a), c, R - PIPE / 2, a, mxp(a)).line(mxp(b)), c, R + PIPE / 2, mxp(b), b).close();
 }
 var frontPipe = ringStrip(FN.c, FO), backPipe = ringStrip(BN.c, BO);
-var p0 = add(CUFF_O, mul(UD, 4.4 - PIPE / 2)), p1 = add(CUFF_I, mul(UD, 4.4 - PIPE / 2));
+// cuff band (user 2026-11-28, option 2): logo navy, as wide as the collar rib (T), with the cyan piping centred on its
+// upper edge - the same make-up as the collar (the 1 pt navy line alone did not show on the smoky navy body)
+var sleeveBand = [N(CUFF_O), N(CUFF_I), N(add(CUFF_I, mul(UD, T))), N(add(CUFF_O, mul(UD, T)))];
+var sleeveBandR = []; for (var i = sleeveBand.length - 1; i >= 0; i--) sleeveBandR.push(mirNode(sleeveBand[i]));
+var p0 = add(CUFF_O, mul(UD, T - PIPE / 2)), p1 = add(CUFF_I, mul(UD, T - PIPE / 2));
 var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIPE)))];
 var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
 
@@ -313,8 +317,10 @@ try {
     draw(Lp, backPipe, AB, { fill: C.inside, name: "Arka yaka biyesi" });
     var axes = [[AF, "Ön"], [AB, "Arka"]];
     for (var i = 0; i < 2; i++) {
-        draw(Lp, sleevePipe, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sol kol biyesi" });   // user: logo navy
-        draw(Lp, sleevePipeR, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sağ kol biyesi" });
+        draw(Ly, sleeveBand, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sol kol bandı" });
+        draw(Ly, sleeveBandR, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sağ kol bandı" });
+        draw(Lp, sleevePipe, axes[i][0], { fill: C.inside, name: axes[i][1] + " sol kol biyesi" });
+        draw(Lp, sleevePipeR, axes[i][0], { fill: C.inside, name: axes[i][1] + " sağ kol biyesi" });
     }
 
     // ---- checks ----
