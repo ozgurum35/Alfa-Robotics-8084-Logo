@@ -17,8 +17,8 @@ var LOG = [];
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
 // collar rib across its width, t = 0 at the upper (inner) edge to 1 at the lower (outer) edge (user 2026-11-28):
 // solid logo light blue, then solid logo navy, each a clear band ("belirgin"), then into the body colour; the blends
-// between the bands are eased (smoothstep, 3 extra stops each) so they stay gradual ("yavaş yavaş")
-var COLLAR_KEYS = [[0, "light"], [0.25, "light"], [0.45, "navy"], [0.65, "navy"], [1, "body"]];
+// between the bands are eased (smoothstep, 5 extra stops each) so they stay gradual ("yavaş yavaş")
+var COLLAR_KEYS = [[0, "light"], [0.12, "light"], [0.45, "navy"], [0.55, "navy"], [1, "body"]];   // user: bands, then "çok keskin" -> narrower bands, longer blends
 function mixCMYK(a, b, w) {
     function ch(n) { return a[n] + (b[n] - a[n]) * w; }
     return cmyk(ch("cyan"), ch("magenta"), ch("yellow"), ch("black"));
@@ -30,7 +30,7 @@ function collarStops(raw) {                       // -> [[t, CMYKColor], ...] in
         out.push([t, mixCMYK(c, c, 0)]);
         if (k + 1 < COLLAR_KEYS.length && COLLAR_KEYS[k + 1][1] != COLLAR_KEYS[k][1]) {
             var t1 = COLLAR_KEYS[k + 1][0], c1 = raw[COLLAR_KEYS[k + 1][1]];
-            for (var f = 0.25; f < 1; f += 0.25) out.push([t + (t1 - t) * f, mixCMYK(c, c1, f * f * (3 - 2 * f))]);
+            for (var e = 1; e < 6; e++) { var f = e / 6; out.push([t + (t1 - t) * f, mixCMYK(c, c1, f * f * (3 - 2 * f))]); }
         }
     }
     return out;
