@@ -15,12 +15,25 @@ var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
-// colour on the quadratic curve through a (t = 0), b (t = 0.5) and c (t = 1) (exactly a, b, c there), channels kept in 0..100
-var COLLAR_STOPS = 9;
-function smoothMix(a, b, c, t) {
-    var la = 2 * (t - 0.5) * (t - 1), lb = -4 * t * (t - 1), lc = 2 * t * (t - 0.5);
-    function ch(n) { return Math.max(0, Math.min(100, a[n] * la + b[n] * lb + c[n] * lc)); }
+// collar rib across its width, t = 0 at the upper (inner) edge to 1 at the lower (outer) edge (user 2026-11-28):
+// solid logo light blue, then solid logo navy, each a clear band ("belirgin"), then into the body colour; the blends
+// between the bands are eased (smoothstep, 3 extra stops each) so they stay gradual ("yavaş yavaş")
+var COLLAR_KEYS = [[0, "light"], [0.25, "light"], [0.45, "navy"], [0.65, "navy"], [1, "body"]];
+function mixCMYK(a, b, w) {
+    function ch(n) { return a[n] + (b[n] - a[n]) * w; }
     return cmyk(ch("cyan"), ch("magenta"), ch("yellow"), ch("black"));
+}
+function collarStops(raw) {                       // -> [[t, CMYKColor], ...] in t order
+    var out = [];
+    for (var k = 0; k < COLLAR_KEYS.length; k++) {
+        var t = COLLAR_KEYS[k][0], c = raw[COLLAR_KEYS[k][1]];
+        out.push([t, mixCMYK(c, c, 0)]);
+        if (k + 1 < COLLAR_KEYS.length && COLLAR_KEYS[k + 1][1] != COLLAR_KEYS[k][1]) {
+            var t1 = COLLAR_KEYS[k + 1][0], c1 = raw[COLLAR_KEYS[k + 1][1]];
+            for (var f = 0.25; f < 1; f += 0.25) out.push([t + (t1 - t) * f, mixCMYK(c, c1, f * f * (3 - 2 * f))]);
+        }
+    }
+    return out;
 }
 // body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
 var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0) };
@@ -316,16 +329,15 @@ try {
     for (var i = 0; i < 2; i++) {
         var B = bands[i], rin = B[3] / B[4] * 100;
         var yg = doc.gradients.add(); yg.name = "ALFA Forma " + B[5] + " Yaka Geçişi"; yg.type = GradientType.RADIAL;
-        // gentle blend (user: "biraz daha yavaş yavaş"): one smooth curve through light blue, navy and smoky navy
-        // (no kink at the navy), as COLLAR_STOPS stops; the three logo/body colours stay the swatches themselves
         // Illustrator refuses a ramp point on or past a neighbour: end stops first, then each new stop between them in
         // order; colours afterwards by position. All stops are process colours with the swatch values (giving swatch
         // colours to stops of a gradient with added stops turned every swatch stop into the last swatch set)
+        var cs = collarStops(RAW), n = cs.length;
         yg.gradientStops[0].rampPoint = rin; yg.gradientStops[1].rampPoint = 100;
-        for (var j = 1; j < COLLAR_STOPS - 1; j++) yg.gradientStops.add().rampPoint = rin + (100 - rin) * j / (COLLAR_STOPS - 1);
-        var objs = []; for (var j = 0; j < COLLAR_STOPS; j++) { objs.push(yg.gradientStops[j]); objs[j].midPoint = 50; }
+        for (var j = 1; j < n - 1; j++) yg.gradientStops.add().rampPoint = rin + (100 - rin) * cs[j][0];
+        var objs = []; for (var j = 0; j < n; j++) { objs.push(yg.gradientStops[j]); objs[j].midPoint = 50; }
         objs.sort(function (p, q) { return p.rampPoint - q.rampPoint; });
-        for (var j = 0; j < COLLAR_STOPS; j++) objs[j].color = smoothMix(RAW.light, RAW.navy, RAW.body, j / (COLLAR_STOPS - 1));
+        for (var j = 0; j < n; j++) objs[j].color = cs[j][1];
         var dbg = []; for (var j = 0; j < yg.gradientStops.length; j++) { var q = yg.gradientStops[j], c = q.color; if (c.typename == "SpotColor") c = c.spot.color;
             dbg.push(q.rampPoint.toFixed(1) + ":" + Math.round(c.cyan) + "/" + Math.round(c.magenta) + "/" + Math.round(c.yellow) + "/" + Math.round(c.black)); }
         LOG.push(B[5] + " yaka gecis duraklari (konum %: CMYK): " + dbg.join("  "));
