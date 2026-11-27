@@ -156,13 +156,14 @@ var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIP
 var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
 
 // ---- front square pattern (user 2026-11-28) ----
-// square on the axis; squares end exactly at both side seams; whole squares in the bottom row; top cut parallel to the
-// shoulder line; colour from the logo's light blue (top) to its navy (bottom).
-// 2024 proportions kept (square : line = 3 : 1). Half width = SQ/2 + N_SIDE squares and lines -> with 2 squares on each
-// side of the centre one (5 per row) the square is 29.86 pt (2024: 17.01; 1.5x would leave 5 pt slivers at the seams).
-var N_SIDE = 2;
+// squares end exactly at both side seams; whole squares in the bottom row; top cut parallel to the shoulder line;
+// colour from the logo's light blue (top) to its navy (bottom). 2024 proportions kept (square : line = 3 : 1).
+// N_PER_ROW odd: a square on the axis; even: a line on the axis. 6 per row (user, 2026-11-28): square 24.67 pt
+// (2024: 17.01), half width = BAR/2 + 3 squares + 2 lines.
+var N_PER_ROW = 6, N_SIDE = Math.floor(N_PER_ROW / 2), ODD = N_PER_ROW % 2 == 1;
 var PX = -ARMPIT[0];                                   // pattern half width = side seam
-var U = PX / (1.5 + 4 * N_SIDE), SQ = 3 * U, BAR = U, PITCH = SQ + BAR;
+var U = PX / (ODD ? 1.5 + 4 * N_SIDE : 4 * N_SIDE - 0.5), SQ = 3 * U, BAR = U, PITCH = SQ + BAR;
+var A1 = ODD ? SQ / 2 + BAR : BAR / 2;                // inner edge of the first side column (k = 1)
 var LOGO = { navy: cmyk(100, 82, 36, 23), light: cmyk(58, 4, 1, 0) };   // ALFA Lacivert / ALFA Açık Mavi (logo CMYK)
 var DOWN = [SD[1], -SD[0]]; if (DOWN[1] > 0) DOWN = mul(DOWN, -1);   // normal of the shoulder line, into the body
 var SA = add(HPS, mul(DOWN, BAR));                    // shoulder cut: shoulder line moved in by one line width
@@ -171,11 +172,12 @@ var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut 
 var SP = add(SA, mul(SD, (-PX - SA[0]) / SD[0]));     // where it meets the side seam
 function cutY(x) { return SA[1] + (-Math.abs(x) - SA[0]) / SD[0] * SD[1]; }   // shoulder cut height at x
 // rows: N_ROWS rows of whole squares from the bottom; the shoulder cut passes exactly through the inner top corner of
-// the squares in column CORNER_COL (1 = next to the centre square), so no small nick is left at a corner. Chosen by
-// sampling all options (scratchpad desen_hesap7.py) for: no piece of a further row showing, no tiny pieces, bottom
-// row near the armpit line. 5 per row: column 2, 3 rows, bottom 2.5 pt above the armpit (smallest piece 31 %).
-var N_ROWS = 3, CORNER_COL = 2;
-var PAT_BOTTOM = cutY(SQ / 2 + (CORNER_COL - 1) * PITCH + BAR) - SQ - (N_ROWS - 1) * PITCH;
+// the squares in side column CORNER_COL (1 = nearest the axis), so no small nick is left at a corner. Chosen by
+// sampling all options (scratchpad desen_hesap6.py) for: no piece of a further row showing, no tiny pieces, bottom
+// row near the armpit line. 6 per row, 4 rows: column 2, bottom 3 pt above the armpit (smallest piece 17 %).
+var N_ROWS = 4, CORNER_COL = 2;
+var CUT_TOP = cutY(A1 + (CORNER_COL - 1) * PITCH);    // top of the rows = shoulder cut at that corner
+var PAT_BOTTOM = CUT_TOP - SQ - (N_ROWS - 1) * PITCH;
 var patRegion = bottomArcBack(new PB(mxp(PT)), FN.c, RP, mxp(PT), PT)
     .line(SP).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line(mxp(SP)).close();
 function rect(x0, y0, x1, y1) { return [N([x0, y1]), N([x1, y1]), N([x1, y0]), N([x0, y0])]; }   // y0 below y1
@@ -189,10 +191,10 @@ function squareInArea(x0, x1, y0) {                        // does the square [x
     if (x0 < PT[0] && PT[0] < x1 || x0 < -PT[0] && -PT[0] < x1) m = Math.max(m, PT[1]);
     return m > y0 + 1e-6;
 }
-var cols = [[-SQ / 2, SQ / 2]];
-for (var k = 1; k <= N_SIDE; k++) { var a0 = SQ / 2 + BAR + (k - 1) * PITCH; cols.push([a0, a0 + SQ]); cols.push([-a0 - SQ, -a0]); }
+var cols = ODD ? [[-SQ / 2, SQ / 2]] : [];
+for (var k = 1; k <= N_SIDE; k++) { var a0 = A1 + (k - 1) * PITCH; cols.push([a0, a0 + SQ]); cols.push([-a0 - SQ, -a0]); }
 var squares = [], SQ_TOP = PAT_BOTTOM, nRows = 0;
-if (squareInArea(-PX, PX, PAT_BOTTOM + N_ROWS * PITCH)) throw new Error('desen: dorduncu siranin bir parcasi gorunurdu');
+if (squareInArea(-PX, PX, PAT_BOTTOM + N_ROWS * PITCH)) throw new Error('desen: fazladan bir siranin parcasi gorunurdu');
 for (var r = 0; r < N_ROWS; r++) { var y0 = PAT_BOTTOM + r * PITCH;
     nRows++;
     for (var c = 0; c < cols.length; c++) if (squareInArea(cols[c][0], cols[c][1], y0)) {
@@ -267,8 +269,9 @@ try {
     // front square pattern: one compound path of squares with one gradient, clipped to the pattern area
     var gr = doc.gradients.add(); gr.name = "ALFA Forma Desen Geçişi"; gr.type = GradientType.LINEAR;
     // Illustrator spreads a gradient over the whole height of the squares (PAT_BOTTOM -> SQ_TOP) and ignores attempts
-    // to shorten or move it, so the light blue stop is put at the top of the visible pattern (PT)
-    var R1 = Math.min(100, (PT[1] - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
+    // to shorten or move it, so the stops carry the span: navy at the bottom of the bottom row, full logo light blue
+    // at the top of the rows (CUT_TOP); the few square tops above it near the collar stay light blue
+    var R1 = Math.min(100, (CUT_TOP - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
     gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].midPoint = 50; gr.gradientStops[0].color = LOGO.navy;
     gr.gradientStops[1].rampPoint = R1; gr.gradientStops[1].midPoint = 50; gr.gradientStops[1].color = LOGO.light;
     var pg = Ld.groupItems.add(); pg.name = "Ön kare deseni";
@@ -285,7 +288,7 @@ try {
     draw(pg, patRegion, AF, { fill: null, name: "Desen alani kirpma" });
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
-        (SQ / 2 + N_SIDE * PITCH - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
+        (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
         " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine paralel, " + BAR.toFixed(3) + " pt iceride; renk lacivert -> acik mavi (%0 - %" + R1.toFixed(2) + ")");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
     draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
