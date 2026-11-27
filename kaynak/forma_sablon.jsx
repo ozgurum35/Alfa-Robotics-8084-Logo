@@ -5,9 +5,8 @@
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
 //  - piping: filled 1 pt strips that end exactly on the shoulder line / sleeve edges (nothing sticks out)
-//  - front square pattern (user 2026-11-27: like the 2024 forma, squares 1.5x bigger): same area and colours as 2024
-//    (below the collar, between the side seams, down to the armpit line; cyan at the top fading to the body colour),
-//    2024 grid 17.01 pt squares / 5.67 pt bars scaled 1.5x; a bar on the axis (see below)
+//  - front square pattern (user 2026-11-27/28, from the 2024 forma): square on the axis, whole squares at the side seams
+//    and in the bottom row, top cut parallel to the shoulder line, logo light blue -> navy gradient (see below)
 // Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
 // is reopened and scanned for drawing errors (open paths, stray/duplicate/unneeded points, strokes, extra objects).
 // Units pt; coordinates relative to the body axis (x = 0), placed at AF (front) and AB (back), then centred on the page.
@@ -156,35 +155,46 @@ var p0 = add(CUFF_O, mul(UD, 4.4 - PIPE / 2)), p1 = add(CUFF_I, mul(UD, 4.4 - PI
 var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIPE)))];
 var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
 
-// ---- front square pattern (2024 layout, squares 1.5x) ----
-var SQ = 17.01 * 1.5, BAR = 5.67 * 1.5, PITCH = SQ + BAR;     // 25.515 / 8.505 / 34.02 pt
-var PAT_SIDE_Y = TOP - 45.79;             // 2024: pattern top meets the side seam 45.79 pt below the shoulder top
-var GRAD_DARK = -228.47, GRAD_CYAN = -119.87, GRAD_MID = 39.39;  // 2024 gradient (body colour at the bottom -> cyan)
-var PAT_BOTTOM = GRAD_DARK;               // pattern ends where the gradient reaches the body colour (no visible edge)
-var BAR0_TOP = -136.88;                   // 2024: first horizontal bar right under the front collar
-var PX = -ARMPIT[0];                      // pattern half width = side seam
-var PC = shoulderPt(FN.c, FO + PIPE / 2); // pattern top corner: outer edge of the collar piping on the shoulder line
-var patRegion = bottomArcBack(new PB(mxp(PC)), FN.c, FO + PIPE / 2, mxp(PC), PC)
-    .line([-PX, PAT_SIDE_Y]).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line([PX, PAT_SIDE_Y]).close();
+// ---- front square pattern (user 2026-11-28) ----
+// square on the axis; squares end exactly at both side seams; whole squares in the bottom row; top cut parallel to the
+// shoulder line; colour from the logo's light blue (top) to its navy (bottom).
+// 2024 proportions kept (square : line = 3 : 1). Half width = SQ/2 + N_SIDE squares and lines -> with 2 squares on each
+// side of the centre one (5 per row) the square is 29.86 pt (2024: 17.01; 1.5x would leave 5 pt slivers at the seams).
+var N_SIDE = 2;
+var PX = -ARMPIT[0];                                   // pattern half width = side seam
+var U = PX / (1.5 + 4 * N_SIDE), SQ = 3 * U, BAR = U, PITCH = SQ + BAR;
+var LOGO = { navy: cmyk(100, 82, 36, 23), light: cmyk(58, 4, 1, 0) };   // ALFA Lacivert / ALFA Açık Mavi (logo CMYK)
+var DOWN = [SD[1], -SD[0]]; if (DOWN[1] > 0) DOWN = mul(DOWN, -1);   // normal of the shoulder line, into the body
+var SA = add(HPS, mul(DOWN, BAR));                    // shoulder cut: shoulder line moved in by one line width
+var RP = FO + PIPE / 2;                               // outer edge of the collar piping
+var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut meets the collar
+var SP = add(SA, mul(SD, (-PX - SA[0]) / SD[0]));     // where it meets the side seam
+function cutY(x) { return SA[1] + (-Math.abs(x) - SA[0]) / SD[0] * SD[1]; }   // shoulder cut height at x
+// rows: 3 rows of whole squares from the bottom; the shoulder cut passes exactly through the inner top corner of the
+// outermost squares (no small nick at that corner), which puts the bottom row 2.5 pt above the armpit line
+var N_ROWS = 3;
+var PAT_BOTTOM = cutY(SQ / 2 + (N_SIDE - 1) * PITCH + BAR) - SQ - (N_ROWS - 1) * PITCH;
+var patRegion = bottomArcBack(new PB(mxp(PT)), FN.c, RP, mxp(PT), PT)
+    .line(SP).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line(mxp(SP)).close();
 function rect(x0, y0, x1, y1) { return [N([x0, y1]), N([x1, y1]), N([x1, y0]), N([x0, y0])]; }   // y0 below y1
-var EXT = 1;                              // bars and gradient reach 1 pt past the clip on every side
-var PY0 = PAT_BOTTOM - EXT, PY1 = TOP + EXT;
-// squares only (the lines between them are the body colour showing through): nothing lies under the dark lines,
-// so no colour can leak at the clip edges. A line on the axis (2024 had a square there): with 1.5x squares that
-// leaves 87 % squares at the side seams instead of 5 pt slivers.
-var rows = [], hb = [];
-for (var k = -2; k <= 4; k++) { var t = BAR0_TOP - k * PITCH; if (t - BAR < PY1 && t > PY0) hb.push(t); }
-var SQ_TOP = hb[0];   // no row above the first line: there only small triangles beside the collar would be left
-for (var k = 0; k + 1 < hb.length; k++) rows.push([hb[k + 1], hb[k] - BAR]);
-rows.push([PY0, hb[hb.length - 1] - BAR]);
-var cols = [];   // right half columns, mirrored
-for (var x = BAR / 2; x < PX + EXT; x += PITCH) cols.push([x, Math.min(x + SQ, PX + EXT)]);
-var squares = [];
-for (var r = 0; r < rows.length; r++) {
-    if (rows[r][1] - rows[r][0] <= 0) continue;
-    for (var c = 0; c < cols.length; c++) {
-        squares.push(rect(-cols[c][1], rows[r][0], -cols[c][0], rows[r][1]));
-        squares.push(rect(cols[c][0], rows[r][0], cols[c][1], rows[r][1]));
+function patTopY(x) {                                    // top of the pattern area at x
+    var ax = Math.abs(x);
+    if (ax <= -PT[0]) return FN.c[1] - Math.sqrt(RP * RP - ax * ax);
+    return cutY(x);
+}
+function squareInArea(x0, x1, y0) {                        // does the square [x0, x1] from y0 up reach into the area?
+    var m = Math.max(patTopY(x0), patTopY(x1));
+    if (x0 < PT[0] && PT[0] < x1 || x0 < -PT[0] && -PT[0] < x1) m = Math.max(m, PT[1]);
+    return m > y0 + 1e-6;
+}
+var cols = [[-SQ / 2, SQ / 2]];
+for (var k = 1; k <= N_SIDE; k++) { var a0 = SQ / 2 + BAR + (k - 1) * PITCH; cols.push([a0, a0 + SQ]); cols.push([-a0 - SQ, -a0]); }
+var squares = [], SQ_TOP = PAT_BOTTOM, nRows = 0;
+if (squareInArea(-PX, PX, PAT_BOTTOM + N_ROWS * PITCH)) throw new Error('desen: dorduncu siranin bir parcasi gorunurdu');
+for (var r = 0; r < N_ROWS; r++) { var y0 = PAT_BOTTOM + r * PITCH;
+    nRows++;
+    for (var c = 0; c < cols.length; c++) if (squareInArea(cols[c][0], cols[c][1], y0)) {
+        squares.push(rect(cols[c][0], y0, cols[c][1], y0 + SQ)); SQ_TOP = Math.max(SQ_TOP, y0 + SQ);
     }
 }
 
@@ -227,15 +237,14 @@ try {
 
     draw(L0, BODY, AF, { fill: C.body, name: "Ön gövde" });
     draw(L0, BODY, AB, { fill: C.body, name: "Arka gövde" });
-    // front square pattern: clip group = gradient + body-colour bars, clipped to the pattern area
+    // front square pattern: one compound path of squares with one gradient, clipped to the pattern area
     var gr = doc.gradients.add(); gr.name = "ALFA forma deseni"; gr.type = GradientType.LINEAR;
-    // Illustrator spreads a gradient over the whole height of the squares (PY0 -> first line) and ignores attempts to shorten
-    // or move it, so the stops are placed where the 2024 gradient starts and ends inside that height
-    var R0 = (GRAD_DARK - PY0) / (SQ_TOP - BAR - PY0) * 100, R1 = (GRAD_CYAN - PY0) / (SQ_TOP - BAR - PY0) * 100;
-    gr.gradientStops[0].rampPoint = R0; gr.gradientStops[0].midPoint = GRAD_MID; gr.gradientStops[0].color = C.body;
-    gr.gradientStops[1].rampPoint = R1; gr.gradientStops[1].midPoint = 50; gr.gradientStops[1].color = C.inside;
-    var pg = Ld.groupItems.add(); pg.name = "Ön kare deseni";            // clipped to the pattern area
-    // all squares = one compound path with one gradient (so the colour runs across the squares as in 2024)
+    // Illustrator spreads a gradient over the whole height of the squares (PAT_BOTTOM -> SQ_TOP) and ignores attempts
+    // to shorten or move it, so the light blue stop is put at the top of the visible pattern (PT)
+    var R1 = Math.min(100, (PT[1] - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
+    gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].midPoint = 50; gr.gradientStops[0].color = LOGO.navy;
+    gr.gradientStops[1].rampPoint = R1; gr.gradientStops[1].midPoint = 50; gr.gradientStops[1].color = LOGO.light;
+    var pg = Ld.groupItems.add(); pg.name = "Ön kare deseni";
     var cp = pg.compoundPathItems.add(); cp.name = "Kareler";
     for (var i = 0; i < squares.length; i++) {
         var q = cp.pathItems.add(), sq = squares[i];
@@ -243,12 +252,12 @@ try {
         q.closed = true; q.stroked = false;
     }
     var gc = new GradientColor(); gc.gradient = gr; cp.pathItems[0].fillColor = gc;  // default: left -> right over the width
-    cp.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom -> top over the full height
-    var gRect = cp.pathItems[0];
+    cp.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom (navy) -> top (light blue)
     draw(pg, patRegion, AF, { fill: null, name: "Desen alanı (kırpma)" });
     pg.clipped = true;
-    var gf = gRect.fillColor;
-    LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt (2024 x 1.5), " + squares.length + " kare; gecis duraklari %" + R0.toFixed(2) + " - %" + R1.toFixed(2) + ", acisi " + gf.angle.toFixed(2) + ", baslangic " + gf.origin[0].toFixed(2) + "/" + gf.origin[1].toFixed(2) + ", uzunluk " + gf.length.toFixed(2));
+    LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
+        (SQ / 2 + N_SIDE * PITCH - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
+        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine paralel, " + BAR.toFixed(3) + " pt iceride; renk lacivert -> acik mavi (%0 - %" + R1.toFixed(2) + ")");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
     draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
     draw(Ly, backBand, AB, { fill: C.collar, name: "Arka yaka ribanası" });
