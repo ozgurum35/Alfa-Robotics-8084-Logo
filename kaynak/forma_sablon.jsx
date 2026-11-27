@@ -72,7 +72,7 @@ var bodyHalf = [
     N(CUFF_O),                                          // sleeve, outer cuff corner
     N(CUFF_I),                                          // inner cuff corner (straight cuff, user: no curve)
     N(ARMPIT),                                          // armpit (left one; right was 5.4 pt lower)
-    N([167.15, -468.00]),                               // hem side
+    N([ARMPIT[0], -468.00]),                            // hem side: straight down from the armpit (2024 widened 4.1 pt)
     N(HEM_C)
 ];
 
