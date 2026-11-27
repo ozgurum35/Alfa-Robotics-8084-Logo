@@ -55,17 +55,17 @@ function draw(L, nodes, closed, s) {
 var HPS = [228.01, -90.75];
 var SH = { p: [164.35, -119.57], i: [184.14, -113.11], o: [144.56, -126.02] };
 var NECK_C = [AF, -98.7];                  // back neck dip at the top (2024: -98.7 at the middle)
-var HEM_C = [AF, -480];                    // hem dip (2024 curve: ~12 pt)
+var HEM_C = [AF, -468];                    // straight hem (user: no curve), at the 2024 hem side height
 var NECK_H = [HPS[0] + 13, -95.25];        // HPS handle of the neck / collar top edge
 var bodyHalf = [
     N(NECK_C, null, [AF - 16, -98.7]),
     N(HPS, NECK_H, null),
     N(SH.p, SH.i, SH.o),
     N([104.13, -231.84], [136.82, -131.18], null),     // sleeve, outer cuff corner
-    N([156.18, -256.36], [109.29, -249.90], null),     // inner cuff corner
+    N([156.18, -256.36]),                               // inner cuff corner (straight cuff, user: no curve)
     N([171.23, -225.82]),                               // armpit (left one; right was 5.4 pt lower)
-    N([167.15, -468.00], null, [190, -475.5]),          // hem side
-    N(HEM_C, [AF - 42, -480], null)
+    N([167.15, -468.00]),                               // hem side
+    N(HEM_C)
 ];
 
 // ---- front collar: outer corner on the shoulder line 47.69 pt from the axis (2024 width), inner corner = HPS ----
@@ -85,15 +85,18 @@ var backBottom = [N(bCO, null, B_H), N(B_BOT_C, [AB - 20, -108.8], [AB + 20, -10
 var backBand = [N(bHPS, null, bNH), N(B_TOP_C, [AB - 16, -98.7], [AB + 16, -98.7]), N(mx(bHPS, AB), mx(bNH, AB), null),
                 N(mx(bCO, AB), null, mx(B_H, AB)), N(B_BOT_C, [AB + 20, -108.8], [AB - 20, -108.8]), N(bCO, B_H, null)];
 
-// ---- sleeve piping (2024 left one; ends snapped onto the sleeve edge and the underarm line) ----
+// ---- sleeve piping: straight, parallel to the straight cuff, 4.4 pt in (2024 distance), ends on the sleeve edges ----
 function sleevePiping() {
-    var y0 = -227.44, y1 = -251.64;
-    var lo = 0, hi = 1, P0 = SH.p, P1 = SH.o, P2 = [136.82, -131.18], P3 = [104.13, -231.84];
-    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (bez(P0, P1, P2, P3, m)[1] > y0) lo = m; else hi = m; }
-    var a = [bez(P0, P1, P2, P3, (lo + hi) / 2)[0], y0];
-    var c0 = [156.18, -256.36], c1 = [171.23, -225.82];
-    var b = [c0[0] + (y1 - c0[1]) / (c1[1] - c0[1]) * (c1[0] - c0[0]), y1];
-    return [N(a), N(b, [123.42, -251.48], null)];
+    var A = [104.13, -231.84], B = [156.18, -256.36], u = [B[0] - A[0], B[1] - A[1]], L = Math.sqrt(u[0] * u[0] + u[1] * u[1]);
+    var n = [-u[1] / L, u[0] / L]; if (n[1] < 0) n = [-n[0], -n[1]];           // normal pointing into the sleeve
+    var d = 4.4, O = [A[0] + n[0] * d, A[1] + n[1] * d];
+    function side(q) { return (q[0] - O[0]) * n[0] + (q[1] - O[1]) * n[1]; }   // signed distance to the piping line
+    var lo = 0, hi = 1, P0 = SH.p, P1 = SH.o, P2 = [136.82, -131.18], P3 = A;  // outer sleeve edge, shoulder -> cuff
+    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (side(bez(P0, P1, P2, P3, m)) > 0) lo = m; else hi = m; }
+    var a = bez(P0, P1, P2, P3, (lo + hi) / 2);
+    var c0 = B, c1 = [171.23, -225.82], s0 = side(c0), s1 = side(c1), t = s0 / (s0 - s1);  // underarm line
+    var b = [c0[0] + t * (c1[0] - c0[0]), c0[1] + t * (c1[1] - c0[1])];
+    return [N(a), N(b)];
 }
 
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
@@ -127,14 +130,18 @@ try {
     draw(Lp, outerCurve, false, { stroke: C.piping, w: 1, name: "Ön yaka biyesi" });
     draw(Lp, backBottom, false, { stroke: C.piping, w: 1, name: "Arka yaka biyesi" });
 
-    // symmetry check: every front body anchor has a mirror partner
-    var worst = 0, pts = front.pathPoints;
-    for (var i = 0; i < pts.length; i++) {
-        var best = 1e9, a = pts[i].anchor;
-        for (var j = 0; j < pts.length; j++) { var b = pts[j].anchor; best = Math.min(best, Math.abs(2 * AF - a[0] - b[0]) + Math.abs(a[1] - b[1])); }
+    // symmetry check over every path of both jerseys: each anchor and handle has a mirror partner about its axis
+    var worst = 0, all = [];
+    for (var i = 0; i < doc.pathItems.length; i++) {
+        var pp = doc.pathItems[i].pathPoints;
+        for (var k = 0; k < pp.length; k++) all.push(pp[k].anchor, pp[k].leftDirection, pp[k].rightDirection);
+    }
+    for (var i = 0; i < all.length; i++) {
+        var a = all[i], ax = a[0] < (AF + AB) / 2 ? AF : AB, best = 1e9;
+        for (var j = 0; j < all.length; j++) { var b = all[j]; best = Math.min(best, Math.abs(2 * ax - a[0] - b[0]) + Math.abs(a[1] - b[1])); }
         worst = Math.max(worst, best);
     }
-    LOG.push("simetri sapmasi (pt): " + worst.toFixed(4) + ", yaka kosesi " + CO_X.toFixed(2) + "/" + CO_Y.toFixed(2) + ", nokta " + pts.length);
+    LOG.push("simetri sapmasi, tum yollar (pt): " + worst.toFixed(4) + " (" + doc.pathItems.length + " yol, " + all.length + " nokta)");
 
     // centre the front/back pair on the artboard (2024 layout was 104 pt left / 48 pt right, 90 top / 115 bottom)
     var b = null;
