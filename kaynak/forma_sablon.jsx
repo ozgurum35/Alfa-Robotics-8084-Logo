@@ -1,245 +1,149 @@
-﻿﻿// ALFA 8084 blank jersey template (forma şablonu): one template, flat front and back, 1:1, size M, centimetres.
-// Style: flat vector, outlines only – set-in sleeve hanging down, crew neck rib, white panels, black lines;
-// no fold lines, no stitches (user request).
-// Layers (bottom -> top): Renk alanları (fills, recolour here), Çizgiler;
-// hidden and non-printing: Baskı alanları, Ad - Numara, Ölçüler, Bilgi.
-// Geometry: x right from the centre line, y down from the high-point-shoulder (HPS) line, in cm.
-var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu (M)";
-var CM = 72 / 2.54;
+﻿﻿// ALFA 8084 blank jersey template (forma şablonu) = the 2024 forma outline (D:/alfa/2024/2024 forma/Forma 2024.ai,
+// the user's original template) without logos and pattern, with its line errors fixed:
+//  - body was asymmetric (armpits 5.4 pt apart in height, one shoulder without handles, cuffs ~2 pt off,
+//    one-handle hem curve) -> left half kept, mirrored about the body axis, hem made symmetric
+//  - front collar 2.7 pt / back collar 1.9 pt off the axis and tilted, front collar band an open path
+//    -> collar rebuilt symmetric on the axis, closed; collar corners placed on the shoulder line (no sliver)
+//  - two invisible stray paths dropped
+// Coordinates in pt, taken from the 2024 file (same artboard); front axis AF, back = front shifted by DX.
+var SRC = "C:/Users/ZGR~1/AppData/Local/Temp/claude/07b8247c8877bf55/b9e47a40-38b7-4c58-8c96-451ed2262162/scratchpad/Forma_2024_kopya.ai";
+var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu";
+var AF = 265.8, AB = 632.2, DX = AB - AF;
 var LOG = [];
 
-// ---- size M (cm) ----
-var M = {
-    NW: 9.5,    // half neck width
-    FND: 9,     // front neck drop
-    BND: 2,     // back neck drop
-    RIB: 2,     // collar rib width
-    SH: 25,     // half shoulder width (slightly dropped shoulder)
-    SS: 4.5,    // shoulder slope
-    SA: 47,     // sleeve angle below horizontal (sleeves hang down)
-    SL: 19,     // sleeve length along the top edge
-    SO: 17,     // sleeve opening, flat
-    LEN: 72     // body length HPS -> hem
-};
+function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
+var C = { body: cmyk(79, 71, 55, 72), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
 
-// ---- vectors ----
-function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
-function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
-function mul(a, k) { return [a[0] * k, a[1] * k]; }
+// node {p, i, o}: anchor, incoming and outgoing handle (null = none)
 function N(p, i, o) { return { p: p, i: i || null, o: o || null }; }
-function mir(n) { return { p: [-n.p[0], n.p[1]], i: n.o ? [-n.o[0], n.o[1]] : null, o: n.i ? [-n.i[0], n.i[1]] : null }; }
-function symClosed(half) {  // half: axis point -> round one side -> axis point
-    var r = []; for (var i = half.length - 1; i >= 0; i--) r.push(mir(half[i]));
-    var a = half.slice(), last = a.pop(), f = r.shift();
-    a.push({ p: last.p, i: last.i, o: f.o });
-    a = a.concat(r);
-    var e = a.pop(); a[0].i = e.i;
-    return a;
-}
-function symOpen(half) {  // half: outer end -> axis
-    var r = []; for (var i = half.length - 1; i >= 0; i--) r.push(mir(half[i]));
-    var a = half.slice(), last = a.pop(), f = r.shift();
-    a.push({ p: last.p, i: last.i, o: f.o });
+function mx(v, ax) { return v ? [2 * ax - v[0], v[1]] : null; }
+function mir(n, ax) { return { p: mx(n.p, ax), i: mx(n.o, ax), o: mx(n.i, ax) }; }
+function move(n, dx) { var f = function (v) { return v ? [v[0] + dx, v[1]] : null; }; return { p: f(n.p), i: f(n.i), o: f(n.o) }; }
+// closed symmetric path: half runs from an axis point round the left side to an axis point
+function sym(half, ax) {
+    var a = half.slice(), r = [];
+    for (var i = half.length - 2; i >= 1; i--) r.push(mir(half[i], ax));
+    a[0] = { p: half[0].p, i: mx(half[0].o, ax), o: half[0].o };
+    var e = half[half.length - 1]; a[a.length - 1] = { p: e.p, i: e.i, o: mx(e.i, ax) };
     return a.concat(r);
 }
-function mirrorAll(nodes) { var r = []; for (var i = nodes.length - 1; i >= 0; i--) r.push(mir(nodes[i])); return r; }
-
-// ---- Illustrator ----
-var doc, OX = 0, OY = 0;
-function pt(p) { return [OX + p[0] * CM, OY - p[1] * CM]; }
-function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
-var C = {
-    white: cmyk(0, 0, 0, 0), line: cmyk(0, 0, 0, 100), guide: cmyk(100, 0, 0, 0), dim: cmyk(0, 100, 0, 0)
-};
-var W = { out: 5, seam: 3.5 };
-function draw(parent, nodes, closed, s) {
-    var p = parent.pathItems.add();
+function bez(P0, P1, P2, P3, t) {
+    var u = 1 - t;
+    return [u * u * u * P0[0] + 3 * u * u * t * P1[0] + 3 * u * t * t * P2[0] + t * t * t * P3[0],
+            u * u * u * P0[1] + 3 * u * u * t * P1[1] + 3 * u * t * t * P2[1] + t * t * t * P3[1]];
+}
+function yAtX(P0, P1, P2, P3, x) {  // cubic monotonic in x: y where it reaches x
+    var lo = 0, hi = 1, inc = P3[0] > P0[0];
+    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2, q = bez(P0, P1, P2, P3, m); if ((q[0] < x) == inc) lo = m; else hi = m; }
+    return bez(P0, P1, P2, P3, (lo + hi) / 2)[1];
+}
+function draw(L, nodes, closed, s) {
+    var p = L.pathItems.add();
     for (var i = 0; i < nodes.length; i++) {
         var q = p.pathPoints.add(), n = nodes[i];
-        q.anchor = pt(n.p); q.leftDirection = pt(n.i || n.p); q.rightDirection = pt(n.o || n.p);
-        q.pointType = PointType.CORNER;
+        q.anchor = n.p; q.leftDirection = n.i || n.p; q.rightDirection = n.o || n.p;
+        q.pointType = (n.i && n.o) ? PointType.SMOOTH : PointType.CORNER;
     }
     p.closed = closed;
     p.filled = !!s.fill; if (s.fill) p.fillColor = s.fill;
-    p.stroked = !!s.stroke;
-    if (s.stroke) {
-        p.strokeColor = s.stroke; p.strokeWidth = s.w || 1;
-        p.strokeJoin = StrokeJoin.ROUNDENDJOIN; p.strokeCap = StrokeCap.ROUNDENDCAP; p.strokeDashes = s.dash || [];
-    }
-    if (s.name) p.name = s.name;
+    p.stroked = !!s.stroke; if (s.stroke) { p.strokeColor = s.stroke; p.strokeWidth = s.w; p.strokeCap = StrokeCap.BUTTENDCAP; }
+    p.name = s.name || "";
     return p;
 }
-function line(L, a, b, s) { return draw(L, [N(a), N(b)], false, s); }
-function both(L, nodes, closed, s) { draw(L, nodes, closed, s); var s2 = {}; for (var k in s) s2[k] = s[k]; s2.name = null; draw(L, mirrorAll(nodes), closed, s2); }
-var FONT = null;
-function text(L, s, p, size, color) {
-    var t = L.textFrames.add();
-    t.contents = s;
-    t.textRange.characterAttributes.size = size;
-    if (FONT) t.textRange.characterAttributes.textFont = FONT;
-    t.textRange.characterAttributes.fillColor = color;
-    for (var i = 0; i < t.paragraphs.length; i++) t.paragraphs[i].paragraphAttributes.justification = Justification.CENTER;
-    var q = pt(p); t.position = [q[0], q[1]];
-    var g = t.geometricBounds; t.translate(q[0] - (g[0] + g[2]) / 2, 0);
-    return t;
-}
-function rectNodes(x0, y0, x1, y1) { return [N([x0, y0]), N([x1, y0]), N([x1, y1]), N([x0, y1])]; }
-function guideRect(L, x0, y0, x1, y1, label, color, ly) {
-    draw(L, rectNodes(x0, y0, x1, y1), true, { stroke: color, w: 1.5, dash: [8, 5] });
-    text(L, label, [(x0 + x1) / 2, ly === undefined ? (y0 + y1) / 2 - 0.4 : ly], 22, color);
-}
-function layer(name, printable) { var L = doc.layers.add(); L.name = name; L.printable = printable !== false; return L; }
 
-// ---- geometry ----
-var D = Math.PI / 180, G = {};
-(function () {
-    G.HPS = [M.NW, 0];
-    G.SP = [M.SH, M.SS];
-    G.dir = [Math.cos(M.SA * D), Math.sin(M.SA * D)];
-    G.nrm = [-Math.sin(M.SA * D), Math.cos(M.SA * D)];
-    G.ST = add(G.SP, mul(G.dir, M.SL));          // cuff, outer corner
-    G.SB = add(G.ST, mul(G.nrm, M.SO));          // cuff, inner corner = underarm
-    G.UA = G.SB;
-    G.UX = G.UA[0];                              // half chest
-    G.HX = G.UX + 0.3;                           // half hem width
-    // armhole seam SP -> underarm, bowing slightly towards the body
-    G.ARM = [N(G.SP, null, add(G.SP, [-1.0, 8])), N(G.UA, add(G.UA, [-1.2, -7]))];
-    // neck: front seam (rib to body), front rib inner edge, back rib inner edge (seen inside, front view), back neck seam
-    G.TOP = 0.45;  // collar top edge drop at the centre
-    G.FN = [N([M.NW, 0], null, [M.NW, 5.6]), N([0, M.FND], [5.2, M.FND])];
-    G.FNI = [N([M.NW - M.RIB, 0.7], null, [M.NW - M.RIB, 4.8]), N([0, M.FND - M.RIB], [4.0, M.FND - M.RIB])];
-    G.BNI = [N([M.NW - M.RIB, 0.7], null, [6.2, 2.1]), N([0, 2.2], [3.2, 2.2])];
-    G.BN = [N([M.NW, 0], null, [7.6, M.BND]), N([0, M.BND], [3.2, M.BND])];
-})();
+// ---- front body, left half (2024 anchors and handles), axis AF ----
+var HPS = [228.01, -90.75];
+var SH = { p: [164.35, -119.57], i: [184.14, -113.11], o: [144.56, -126.02] };
+var NECK_C = [AF, -98.7];                  // back neck dip at the top (2024: -98.7 at the middle)
+var HEM_C = [AF, -480];                    // hem dip (2024 curve: ~12 pt)
+var NECK_H = [HPS[0] + 13, -95.25];        // HPS handle of the neck / collar top edge
+var bodyHalf = [
+    N(NECK_C, null, [AF - 16, -98.7]),
+    N(HPS, NECK_H, null),
+    N(SH.p, SH.i, SH.o),
+    N([104.13, -231.84], [136.82, -131.18], null),     // sleeve, outer cuff corner
+    N([156.18, -256.36], [109.29, -249.90], null),     // inner cuff corner
+    N([171.23, -225.82]),                               // armpit (left one; right was 5.4 pt lower)
+    N([167.15, -468.00], null, [190, -475.5]),          // hem side
+    N(HEM_C, [AF - 42, -480], null)
+];
 
-function outline() {
-    var h = [N([0, G.TOP], null, [3.5, G.TOP]), N(G.HPS, [6.8, 0.25]), N(G.SP), N(G.ST), N(G.UA),
-             N([G.HX, M.LEN - 0.3], null, [16, M.LEN]), N([0, M.LEN], [8, M.LEN])];
-    return symClosed(h);
-}
-function sleeve() {  // right sleeve panel: SP -> ST -> UA -> armhole seam back to SP
-    return [N(G.SP, G.ARM[0].o), N(G.ST), N(G.UA, null, G.ARM[1].i)];
-}
+// ---- front collar: outer corner on the shoulder line 47.69 pt from the axis (2024 width), inner corner = HPS ----
+var CO_X = AF - 47.69, CO_Y = yAtX(HPS, HPS, SH.i, SH.p, CO_X), CO = [CO_X, CO_Y];
+var F_OUT_C = [AF, -135.0], F_IN_C = [AF, -124.2];
+var OUT_H = [CO_X - 1.0, -135.0];          // 2024 outer curve: handle only at the centre, reaching back to the corner
+var IN_H = [AF - 40.71, -124.2];           // 2024 inner curve: handle only at the centre
+var outerCurve = [N(CO), N(F_OUT_C, OUT_H, mx(OUT_H, AF)), N(mx(CO, AF))];
+var frontBand = outerCurve.concat([N(mx(HPS, AF)), N(F_IN_C, mx(IN_H, AF), IN_H), N(HPS)]);
+var frontInside = [N(HPS, null, NECK_H), N(NECK_C, [AF - 16, -98.7], [AF + 16, -98.7]), N(mx(HPS, AF), mx(NECK_H, AF), null),
+                   N(mx(CO, AF)), N(F_OUT_C, mx(OUT_H, AF), OUT_H), N(CO)];
 
-function drawView(front, Lc, Ll) {
-    // fills (recolour here)
-    draw(Lc, outline(), true, { fill: C.white, name: "Gövde" });
-    draw(Lc, sleeve(), true, { fill: C.white, name: "Sağ kol" });
-    draw(Lc, mirrorAll(sleeve()), true, { fill: C.white, name: "Sol kol" });
-    if (front) {
-        var rib = symClosed([N([0, G.TOP], null, [3.5, G.TOP]), N(G.HPS, [6.8, 0.25], G.FN[0].o), N([0, M.FND], G.FN[1].i)]);
-        var inside = symClosed([N([0, 2.2], null, G.BNI[1].i), N(G.FNI[0].p, G.BNI[0].o, G.FNI[0].o), N([0, M.FND - M.RIB], G.FNI[1].i)]);
-        draw(Lc, rib, true, { fill: C.white, name: "Yaka ribanası" });
-        draw(Lc, inside, true, { fill: C.white, name: "Arka yaka içi" });
-        draw(Ll, inside, true, { stroke: C.line, w: W.seam });
-        draw(Ll, symOpen(G.FN), false, { stroke: C.line, w: W.seam, name: "Yaka hattı" });
-    } else {
-        var band = symClosed([N([0, G.TOP], null, [3.5, G.TOP]), N(G.HPS, [6.8, 0.25], G.BN[0].o), N([0, M.BND], G.BN[1].i)]);
-        draw(Lc, band, true, { fill: C.white, name: "Yaka ribanası" });
-        draw(Ll, symOpen(G.BN), false, { stroke: C.line, w: W.seam, name: "Yaka hattı" });
-    }
-    // outline and sleeve seams only (flat design: no folds, no stitches)
-    draw(Ll, outline(), true, { stroke: C.line, w: W.out, name: "Dış hat" });
-    both(Ll, G.ARM, false, { stroke: C.line, w: W.seam, name: "Kol hattı" });
-}
+// ---- back collar band (2024: ~10 pt deep at the middle, ~5.6 pt at the sides), on the back axis ----
+var bHPS = [HPS[0] + DX, HPS[1]], bCO = [CO[0] + DX, CO[1]], bNH = [NECK_H[0] + DX, NECK_H[1]];
+var B_TOP_C = [AB, -98.7], B_BOT_C = [AB, -108.8], B_H = [bCO[0] + 11, -106.2];
+var backBottom = [N(bCO, null, B_H), N(B_BOT_C, [AB - 20, -108.8], [AB + 20, -108.8]), N(mx(bCO, AB), mx(B_H, AB), null)];
+var backBand = [N(bHPS, null, bNH), N(B_TOP_C, [AB - 16, -98.7], [AB + 16, -98.7]), N(mx(bHPS, AB), mx(bNH, AB), null),
+                N(mx(bCO, AB), null, mx(B_H, AB)), N(B_BOT_C, [AB + 20, -108.8], [AB - 20, -108.8]), N(bCO, B_H, null)];
 
-// print areas (sizes: TUSEMSPOR logo placement guide typical values); clear of collar, seams and hem
-function frontAreas(Lg, Ln) {
-    guideRect(Lg, 3, 15, 13, 25, "Takım logosu\n(sol göğüs) 10 × 10", C.guide);
-    guideRect(Lg, -10, 28, 10, 36, "Göğüs sponsoru 20 × 8", C.guide);
-    guideRect(Ln, -5, 39, 5, 49, "Ön numara\n10 cm", C.dim);
-}
-function backAreas(Lg, Ln) {
-    guideRect(Lg, -2.5, M.BND + 1.5, 2.5, M.BND + 4.5, "Yaka altı 5 × 3", C.guide, M.BND + 6);
-    guideRect(Ln, -12, 12, 12, 19, "Oyuncu adı 24 × 7", C.dim);
-    guideRect(Ln, -12, 21, 12, 46, "Numara\n25 cm yükseklik", C.dim);
-    guideRect(Lg, -6, 48, 6, 52, "Sırt altı sponsoru 12 × 4", C.guide);
-}
-function sleeveArea(L, mx) {  // 6 x 6 sleeve sponsor, rotated with the sleeve
-    var c = add(add(G.SP, mul(G.dir, 12)), mul(G.nrm, 6));
-    if (mx) c = [-c[0], c[1]];
-    var g = L.groupItems.add();
-    draw(g, rectNodes(c[0] - 3, c[1] - 3, c[0] + 3, c[1] + 3), true, { stroke: C.guide, w: 1.5, dash: [8, 5] });
-    g.rotate(mx ? M.SA : -M.SA);
-    text(L, "Kol 6 × 6", [c[0], c[1] - 0.4], 20, C.guide);
-}
-function dimH(L, x0, x1, y, label, lx) {
-    line(L, [x0, y], [x1, y], { stroke: C.dim, w: 1.2 });
-    line(L, [x0, y - 0.7], [x0, y + 0.7], { stroke: C.dim, w: 1.2 }); line(L, [x1, y - 0.7], [x1, y + 0.7], { stroke: C.dim, w: 1.2 });
-    text(L, label, [lx === undefined ? (x0 + x1) / 2 : lx, y - 0.6], 24, C.dim);
-}
-function dimV(L, x, y0, y1, label) {
-    line(L, [x, y0], [x, y1], { stroke: C.dim, w: 1.2 });
-    line(L, [x - 0.7, y0], [x + 0.7, y0], { stroke: C.dim, w: 1.2 }); line(L, [x - 0.7, y1], [x + 0.7, y1], { stroke: C.dim, w: 1.2 });
-    var t = text(L, label, [x - 1, (y0 + y1) / 2], 24, C.dim); t.rotate(90);
-}
-
-function build() {
-    doc = app.documents.add(DocumentColorSpace.CMYK, 1000, 1000);
-    try { FONT = app.textFonts.getByName("ArialMT"); } catch (e) { FONT = null; }
-    var Lc = doc.layers[0]; Lc.name = "Renk alanları";
-    var Ll = layer("Çizgiler");
-    var Lg = layer("Baskı alanları (yazdırılmaz)", false), Ln = layer("Ad - Numara (yazdırılmaz)", false);
-    var Ld = layer("Ölçüler (yazdırılmaz)", false), Li = layer("Bilgi (yazdırılmaz)", false);
-    var GAP = 92;
-    for (var v = 0; v < 2; v++) {
-        var front = v == 0; OX = v * GAP * CM; OY = 0;
-        drawView(front, Lc, Ll);
-        text(Li, front ? "ÖN" : "ARKA", [0, M.LEN + 6], 60, C.line);
-        sleeveArea(Lg, false); sleeveArea(Lg, true);
-        if (front) {
-            frontAreas(Lg, Ln);
-            dimH(Ld, -G.UX, G.UX, G.UA[1] + 2.5, "Göğüs " + (2 * G.UX).toFixed(0) + " cm", -G.UX + 7);
-            dimH(Ld, -M.NW, M.NW, -3, "Yaka " + 2 * M.NW + " cm");
-            dimV(Ld, -G.UX - 16, 0, M.LEN, "Boy " + M.LEN + " cm (omuz üstünden)");
-        } else {
-            backAreas(Lg, Ln);
-            dimH(Ld, -M.SH, M.SH, -3, "Omuz " + 2 * M.SH + " cm");
-        }
-    }
-    OX = 0; OY = 0;
-    text(Li, "ALFA Robotics 8084 – boş forma şablonu · takma kol, bisiklet yaka · M beden · ölçek 1:1 · ölçüler cm\n" +
-        "Renkler: Renk alanları katmanı · Baskı alanları, Ad - Numara, Ölçüler katmanları yazdırılmaz (göstermek için katmanı açın)\n" +
-        "Baskı alanları yaygın uygulama ölçüleridir; baskıdan önce baskı firmasının ölçü tablosuyla karşılaştırın ve her bedende kontrol edin.",
-        [GAP / 2, M.LEN + 13], 26, C.line);
-    // artboard: the garments only (guides and info stay outside the visible frame where possible)
-    var b = null;
-    var ls = [Lc, Ll];
-    for (var l = 0; l < ls.length; l++) for (var i = 0; i < ls[l].pageItems.length; i++) {
-        var g = ls[l].pageItems[i].visibleBounds;
-        if (!b) b = g.slice(); else { b[0] = Math.min(b[0], g[0]); b[1] = Math.max(b[1], g[1]); b[2] = Math.max(b[2], g[2]); b[3] = Math.min(b[3], g[3]); }
-    }
-    var mg = 6 * CM;
-    doc.artboards[0].artboardRect = [b[0] - mg, b[1] + mg, b[2] + mg, b[3] - mg];
-    doc.artboards[0].name = "Ön - Arka";
-    LOG.push("göğüs " + (2 * G.UX).toFixed(1) + " cm, koltuk altı " + G.UA[1].toFixed(1) + " cm, kol ucu " + G.ST[0].toFixed(1) + "/" + G.ST[1].toFixed(1));
-    // guide layers hidden by default
-    Lg.visible = false; Ln.visible = false; Ld.visible = false; Li.visible = false;
-    return doc;
-}
-
-function save(d, base) {
-    var o = new IllustratorSaveOptions(); o.pdfCompatible = true; d.saveAs(new File(base + ".ai"), o);
-    var p = new PDFSaveOptions(); p.compatibility = PDFCompatibility.ACROBAT7; p.preserveEditability = false;
-    d.saveAs(new File(base + ".pdf"), p);
-    // guide preview: all layers visible and printable
-    var hid = [];
-    for (var i = 0; i < d.layers.length; i++) if (!d.layers[i].visible) { hid.push(d.layers[i]); d.layers[i].visible = true; d.layers[i].printable = true; }
-    var ab = d.artboards[0].artboardRect, e = 24 * CM;
-    d.artboards[0].artboardRect = [ab[0] - e, ab[1] + 8 * CM, ab[2] + e, ab[3] - 20 * CM];
-    d.saveAs(new File(base + " (kilavuzlu).pdf"), p);
-    d.artboards[0].artboardRect = ab;
-    for (var i = 0; i < hid.length; i++) { hid[i].visible = false; hid[i].printable = false; }
-    var s = new ExportOptionsSVG(); s.fontType = SVGFontType.OUTLINEFONT; s.coordinatePrecision = 3;
-    s.cssProperties = SVGCSSPropertyLocation.PRESENTATIONATTRIBUTES; s.documentEncoding = SVGDocumentEncoding.UTF8;
-    d.exportFile(new File(base + ".svg"), ExportType.SVG, s);
-    d.close(SaveOptions.DONOTSAVECHANGES);
+// ---- sleeve piping (2024 left one; ends snapped onto the sleeve edge and the underarm line) ----
+function sleevePiping() {
+    var y0 = -227.44, y1 = -251.64;
+    var lo = 0, hi = 1, P0 = SH.p, P1 = SH.o, P2 = [136.82, -131.18], P3 = [104.13, -231.84];
+    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (bez(P0, P1, P2, P3, m)[1] > y0) lo = m; else hi = m; }
+    var a = [bez(P0, P1, P2, P3, (lo + hi) / 2)[0], y0];
+    var c0 = [156.18, -256.36], c1 = [171.23, -225.82];
+    var b = [c0[0] + (y1 - c0[1]) / (c1[1] - c0[1]) * (c1[0] - c0[0]), y1];
+    return [N(a), N(b, [123.42, -251.48], null)];
 }
 
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
-    var f = new Folder(OUT.replace(/\/[^\/]*$/, "")); if (!f.exists) f.create();
-    save(build(), OUT);
+    app.open(new File(SRC));
+    var doc = null; for (var i = 0; i < app.documents.length; i++) if (app.documents[i].name == "Forma_2024_kopya.ai") doc = app.documents[i];
+    // empty the copy (keeps the 2024 artboard and colour mode)
+    for (var l = doc.layers.length - 1; l >= 0; l--) { doc.layers[l].locked = false; doc.layers[l].visible = true; }
+    while (doc.layers.length > 1) doc.layers[doc.layers.length - 1].remove();
+    var L0 = doc.layers[0];
+    while (L0.pageItems.length) L0.pageItems[0].remove();
+    L0.name = "Gövde";
+    var Ly = doc.layers.add(); Ly.name = "Yaka";
+    var Lp = doc.layers.add(); Lp.name = "Biye";
+
+    var body = sym(bodyHalf, AF), bodyBack = [];
+    for (var i = 0; i < body.length; i++) bodyBack.push(move(body[i], DX));
+    var front = draw(L0, body, true, { fill: C.body, name: "Ön gövde" });
+    draw(L0, bodyBack, true, { fill: C.body, name: "Arka gövde" });
+
+    draw(Ly, frontInside, true, { fill: C.inside, name: "Ön – arka yaka içi" });
+    draw(Ly, frontBand, true, { fill: C.collar, name: "Ön yaka ribanası" });
+    draw(Ly, backBand, true, { fill: C.collar, name: "Arka yaka ribanası" });
+
+    var sp = sleevePiping();
+    var pipes = [[sp, "sol kol biyesi"], [[mir(sp[1], AF), mir(sp[0], AF)], "sağ kol biyesi"]];
+    for (var i = 0; i < 2; i++) {
+        draw(Lp, pipes[i][0], false, { stroke: C.piping, w: 1, name: "Ön " + pipes[i][1] });
+        draw(Lp, [move(pipes[i][0][0], DX), move(pipes[i][0][1], DX)], false, { stroke: C.piping, w: 1, name: "Arka " + pipes[i][1] });
+    }
+    draw(Lp, outerCurve, false, { stroke: C.piping, w: 1, name: "Ön yaka biyesi" });
+    draw(Lp, backBottom, false, { stroke: C.piping, w: 1, name: "Arka yaka biyesi" });
+
+    // symmetry check: every front body anchor has a mirror partner
+    var worst = 0, pts = front.pathPoints;
+    for (var i = 0; i < pts.length; i++) {
+        var best = 1e9, a = pts[i].anchor;
+        for (var j = 0; j < pts.length; j++) { var b = pts[j].anchor; best = Math.min(best, Math.abs(2 * AF - a[0] - b[0]) + Math.abs(a[1] - b[1])); }
+        worst = Math.max(worst, best);
+    }
+    LOG.push("simetri sapmasi (pt): " + worst.toFixed(4) + ", yaka kosesi " + CO_X.toFixed(2) + "/" + CO_Y.toFixed(2) + ", nokta " + pts.length);
+
+    var o = new IllustratorSaveOptions(); o.pdfCompatible = true;
+    doc.saveAs(new File(OUT + ".ai"), o);
+    var p = new PDFSaveOptions(); p.compatibility = PDFCompatibility.ACROBAT7; p.preserveEditability = false;
+    doc.saveAs(new File(OUT + ".pdf"), p);
+    var s = new ExportOptionsSVG(); s.coordinatePrecision = 3; s.cssProperties = SVGCSSPropertyLocation.PRESENTATIONATTRIBUTES;
+    s.documentEncoding = SVGDocumentEncoding.UTF8;
+    doc.exportFile(new File(OUT + ".svg"), ExportType.SVG, s);
+    doc.close(SaveOptions.DONOTSAVECHANGES);
     LOG.push("OK");
 } catch (e) { LOG.push("HATA: " + e.message + " (satir " + e.line + ")"); }
 var fo = new File(Folder.temp + "/sablon_log.txt"); fo.encoding = "UTF-8"; fo.open("w"); fo.write(LOG.join("\n")); fo.close();
