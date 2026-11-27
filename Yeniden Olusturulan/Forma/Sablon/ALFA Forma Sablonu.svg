@@ -13,19 +13,19 @@
 <g id="Desen">
 	<g id="Ön_kare_deseni">
 		<defs>
-			<path id="Desen_alanı__x28_kırpma_x29_" d="M283.016,123.329c-7.635,18.253-25.485,30.136-45.271,30.136
-				s-37.636-11.883-45.271-30.136l-49.299,22.319v95.982h189.14v-95.982L283.016,123.329z"/>
+			<path id="Desen_alani_kirpma" d="M283.016,123.329c-7.635,18.253-25.485,30.136-45.271,30.136s-37.636-11.883-45.271-30.136
+				l-49.299,22.319v95.982h189.14v-95.982L283.016,123.329z"/>
 		</defs>
-		<clipPath id="Desen_alanı__x28_kırpma_x29__00000056388554445454588150000016673411138011143845_">
-			<use xlink:href="#Desen_alanı__x28_kırpma_x29_"  overflow="visible"/>
+		<clipPath id="Desen_alani_kirpma_00000131355535919491537350000016785203466097549955_">
+			<use xlink:href="#Desen_alani_kirpma"  overflow="visible"/>
 		</clipPath>
 		
-			<linearGradient id="Kareler_00000029003792459251313920000009706685284324725665_" gradientUnits="userSpaceOnUse" x1="788.064" y1="735.8387" x2="897.566" y2="735.8387" gradientTransform="matrix(-4.371139e-08 -1 1 -4.371139e-08 -498.0937 1029.6937)">
+			<linearGradient id="Kareler_00000123419589557876240890000011881249391685414558_" gradientUnits="userSpaceOnUse" x1="788.064" y1="735.8387" x2="897.566" y2="735.8387" gradientTransform="matrix(-4.371139e-08 -1 1 -4.371139e-08 -498.0937 1029.6937)">
 			<stop  offset="0" style="stop-color:#1B365F"/>
 			<stop  offset="1" style="stop-color:#67C2ED"/>
 		</linearGradient>
 		
-			<path id="Kareler" clip-path="url(#Desen_alan�__x28_k�rpma_x29__00000056388554445454588150000016673411138011143845_)" fill="url(#Kareler_00000029003792459251313920000009706685284324725665_)" d="
+			<path id="Kareler" clip-path="url(#Desen_alani_kirpma_00000131355535919491537350000016785203466097549955_)" fill="url(#Kareler_00000123419589557876240890000011881249391685414558_)" d="
 			M222.813,211.766h29.864v29.864h-29.864V211.766z M262.632,211.766h29.864v29.864h-29.864V211.766z M182.994,211.766h29.864
 			v29.864h-29.864V211.766z M302.451,211.766h29.864v29.864h-29.864V211.766z M143.175,211.766h29.864v29.864h-29.864V211.766z
 			 M222.813,171.947h29.864v29.864h-29.864V171.947z M262.632,171.947h29.864v29.864h-29.864V171.947z M182.994,171.947h29.864
@@ -43,17 +43,17 @@
 		c-31.241,17.136-69.069,17.136-100.31,0L566.355,109.015z"/>
 </g>
 <g id="Biye">
-	<path id="Ön_yaka_biyesi" fill="#4CB2D6" d="M190.505,113.293c4.28,22.717,24.123,39.172,47.24,39.172s42.961-16.454,47.24-39.172
+	<path id="Ön_yaka_biyesi" fill="#52B2D5" d="M190.505,113.293c4.28,22.717,24.123,39.172,47.24,39.172s42.961-16.454,47.24-39.172
 		l0.937,0.424c-4.466,23.078-24.671,39.747-48.178,39.747s-43.711-16.669-48.178-39.747L190.505,113.293z"/>
-	<path id="Arka_yaka_biyesi" fill="#4CB2D6" d="M554.56,114.355c30.919,16.814,68.251,16.814,99.17,0l1.139,0.516
+	<path id="Arka_yaka_biyesi" fill="#52B2D5" d="M554.56,114.355c30.919,16.814,68.251,16.814,99.17,0l1.139,0.516
 		c-31.562,17.459-69.886,17.459-101.448,0L554.56,114.355z"/>
 	
-		<rect id="Ön_sol_kol_biyesi" x="103.768" y="229.198" transform="matrix(0.442 -0.897 0.897 0.442 -173.2144 237.4618)" fill="#4CB2D6" width="1" height="57.53"/>
+		<rect id="Ön_sol_kol_biyesi" x="103.768" y="229.198" transform="matrix(0.442 -0.897 0.897 0.442 -173.2144 237.4618)" fill="#52B2D5" width="1" height="57.53"/>
 	
-		<rect id="Ön_sağ_kol_biyesi" x="342.457" y="257.463" transform="matrix(0.897 -0.442 0.442 0.897 -75.7921 190.6648)" fill="#4CB2D6" width="57.53" height="1"/>
+		<rect id="Ön_sağ_kol_biyesi" x="342.457" y="257.463" transform="matrix(0.897 -0.442 0.442 0.897 -75.7921 190.6648)" fill="#52B2D5" width="57.53" height="1"/>
 	
-		<rect id="Arka_sol_kol_biyesi" x="470.168" y="229.198" transform="matrix(0.442 -0.897 0.897 0.442 31.2233 566.1215)" fill="#4CB2D6" width="1" height="57.53"/>
+		<rect id="Arka_sol_kol_biyesi" x="470.168" y="229.198" transform="matrix(0.442 -0.897 0.897 0.442 31.2233 566.1215)" fill="#52B2D5" width="1" height="57.53"/>
 	
-		<rect id="Arka_sağ_kol_biyesi" x="708.857" y="257.463" transform="matrix(0.897 -0.442 0.442 0.897 -38.0518 352.6271)" fill="#4CB2D6" width="57.53" height="1"/>
+		<rect id="Arka_sağ_kol_biyesi" x="708.857" y="257.463" transform="matrix(0.897 -0.442 0.442 0.897 -38.0518 352.6271)" fill="#52B2D5" width="57.53" height="1"/>
 </g>
 </svg>

@@ -222,6 +222,8 @@ function scan(d) {
     e.extra = d.pageItems.length - d.pathItems.length - d.groupItems.length - d.compoundPathItems.length + d.rasterItems.length + d.placedItems.length + d.textFrames.length + d.symbolItems.length;
     LOG.push("kaydedilen .ai yeniden acildi: " + d.pathItems.length + " yol (" + names.join(", ") + "), katmanlar " + d.layers.length +
         ", renk " + (d.documentColorSpace == DocumentColorSpace.CMYK ? "CMYK" : "RGB") + ", sayfa " + d.width.toFixed(2) + " x " + d.height.toFixed(2));
+    var sn = []; for (var i = 0; i < d.swatches.length; i++) sn.push(d.swatches[i].name);
+    LOG.push("renk ornekleri (" + d.swatches.length + "): " + sn.join(", ") + "; sembol " + d.symbols.length + ", grafik stil " + d.graphicStyles.length);
     LOG.push("hata taramasi: acik yol " + e.open + ", 3ten az noktali yol " + e.few + ", ust uste nokta " + e.dup + ", gereksiz (dogru uzerinde) nokta " +
         e.colinear + ", konturlu yol " + e.stroked + ", gizli/kilitli " + e.hidden + ", fazladan nesne " + e.extra);
     d.close(SaveOptions.DONOTSAVECHANGES);
@@ -230,6 +232,29 @@ function scan(d) {
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
     var doc = app.documents.add(DocumentColorSpace.CMYK, 841.89, 595.28);   // new empty A4 landscape
+    doc.artboards[0].name = "ALFA Forma Şablonu";
+    // clean file: drop Illustrator's default swatches, swatch groups, gradients, symbols and graphic styles
+    for (var i = doc.swatchGroups.length - 1; i > 0; i--) { try { doc.swatchGroups[i].remove(); } catch (e) {} }
+    for (var i = doc.swatches.length - 1; i >= 0; i--) {
+        var w = doc.swatches[i], t = w.color.typename;
+        if (t == "NoColor" || (t == "SpotColor" && w.color.spot.colorType == ColorModel.REGISTRATION)) continue;
+        try { w.remove(); } catch (e) {}
+    }
+    for (var i = doc.spots.length - 1; i >= 0; i--) { try { if (doc.spots[i].colorType != ColorModel.REGISTRATION) doc.spots[i].remove(); } catch (e) {} }
+    for (var i = doc.gradients.length - 1; i >= 0; i--) { try { doc.gradients[i].remove(); } catch (e) {} }
+    for (var i = doc.symbols.length - 1; i >= 0; i--) { try { doc.symbols[i].remove(); } catch (e) {} }
+    for (var i = doc.graphicStyles.length - 1; i > 0; i--) { try { doc.graphicStyles[i].remove(); } catch (e) {} }
+    // one named global process swatch per colour; every fill uses them (the 2024 file had two nearly equal cyans,
+    // 65/11/11/0 for the collar inside and 66/10/11/0 for the piping: now one)
+    function swatch(name, c) {
+        var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = c;
+        var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
+    }
+    C.body = swatch("ALFA Forma Gövde", C.body);
+    C.collar = swatch("ALFA Forma Yaka", C.collar);
+    C.inside = swatch("ALFA Forma Camgöbeği", C.inside); C.piping = C.inside;
+    LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
+    LOGO.light = swatch("ALFA Açık Mavi", LOGO.light);
     var L0 = doc.layers[0]; L0.name = "Gövde";
     var Ld = doc.layers.add(); Ld.name = "Desen";
     var Ly = doc.layers.add(); Ly.name = "Yaka";
@@ -238,7 +263,7 @@ try {
     draw(L0, BODY, AF, { fill: C.body, name: "Ön gövde" });
     draw(L0, BODY, AB, { fill: C.body, name: "Arka gövde" });
     // front square pattern: one compound path of squares with one gradient, clipped to the pattern area
-    var gr = doc.gradients.add(); gr.name = "ALFA forma deseni"; gr.type = GradientType.LINEAR;
+    var gr = doc.gradients.add(); gr.name = "ALFA Forma Desen Geçişi"; gr.type = GradientType.LINEAR;
     // Illustrator spreads a gradient over the whole height of the squares (PAT_BOTTOM -> SQ_TOP) and ignores attempts
     // to shorten or move it, so the light blue stop is put at the top of the visible pattern (PT)
     var R1 = Math.min(100, (PT[1] - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
@@ -249,11 +274,13 @@ try {
     for (var i = 0; i < squares.length; i++) {
         var q = cp.pathItems.add(), sq = squares[i];
         for (var k = 0; k < 4; k++) { var pt = q.pathPoints.add(), v = [sq[k].p[0] + AF, sq[k].p[1]]; pt.anchor = v; pt.leftDirection = v; pt.rightDirection = v; pt.pointType = PointType.CORNER; }
-        q.closed = true; q.stroked = false;
+        q.closed = true; q.stroked = false; q.name = "Kare";
     }
     var gc = new GradientColor(); gc.gradient = gr; cp.pathItems[0].fillColor = gc;  // default: left -> right over the width
     cp.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom (navy) -> top (light blue)
-    draw(pg, patRegion, AF, { fill: null, name: "Desen alanı (kırpma)" });
+    // letters and spaces only: Illustrator writes SVG url() references in Windows-1254 (breaks non-ASCII ids) and
+    // escapes "-" there as _x002D_ but not in the id
+    draw(pg, patRegion, AF, { fill: null, name: "Desen alani kirpma" });
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
         (SQ / 2 + N_SIDE * PITCH - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
