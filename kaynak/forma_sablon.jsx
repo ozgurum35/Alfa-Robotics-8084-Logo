@@ -170,10 +170,12 @@ var RP = FO + PIPE / 2;                               // outer edge of the colla
 var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut meets the collar
 var SP = add(SA, mul(SD, (-PX - SA[0]) / SD[0]));     // where it meets the side seam
 function cutY(x) { return SA[1] + (-Math.abs(x) - SA[0]) / SD[0] * SD[1]; }   // shoulder cut height at x
-// rows: 3 rows of whole squares from the bottom; the shoulder cut passes exactly through the inner top corner of the
-// outermost squares (no small nick at that corner), which puts the bottom row 2.5 pt above the armpit line
-var N_ROWS = 3;
-var PAT_BOTTOM = cutY(SQ / 2 + (N_SIDE - 1) * PITCH + BAR) - SQ - (N_ROWS - 1) * PITCH;
+// rows: N_ROWS rows of whole squares from the bottom; the shoulder cut passes exactly through the inner top corner of
+// the squares in column CORNER_COL (1 = next to the centre square), so no small nick is left at a corner. Chosen by
+// sampling all options (scratchpad desen_hesap7.py) for: no piece of a further row showing, no tiny pieces, bottom
+// row near the armpit line. 5 per row: column 2, 3 rows, bottom 2.5 pt above the armpit (smallest piece 31 %).
+var N_ROWS = 3, CORNER_COL = 2;
+var PAT_BOTTOM = cutY(SQ / 2 + (CORNER_COL - 1) * PITCH + BAR) - SQ - (N_ROWS - 1) * PITCH;
 var patRegion = bottomArcBack(new PB(mxp(PT)), FN.c, RP, mxp(PT), PT)
     .line(SP).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line(mxp(SP)).close();
 function rect(x0, y0, x1, y1) { return [N([x0, y1]), N([x1, y1]), N([x1, y0]), N([x0, y0])]; }   // y0 below y1
