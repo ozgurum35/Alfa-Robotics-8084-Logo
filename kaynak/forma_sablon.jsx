@@ -136,6 +136,18 @@ try {
     }
     LOG.push("simetri sapmasi (pt): " + worst.toFixed(4) + ", yaka kosesi " + CO_X.toFixed(2) + "/" + CO_Y.toFixed(2) + ", nokta " + pts.length);
 
+    // centre the front/back pair on the artboard (2024 layout was 104 pt left / 48 pt right, 90 top / 115 bottom)
+    var b = null;
+    for (var i = 0; i < doc.pageItems.length; i++) {
+        var g = doc.pageItems[i].visibleBounds;
+        if (!b) b = g.slice(); else { b[0] = Math.min(b[0], g[0]); b[1] = Math.max(b[1], g[1]); b[2] = Math.max(b[2], g[2]); b[3] = Math.min(b[3], g[3]); }
+    }
+    var ab = doc.artboards[0].artboardRect;
+    var tx = (ab[0] + ab[2]) / 2 - (b[0] + b[2]) / 2, ty = (ab[1] + ab[3]) / 2 - (b[1] + b[3]) / 2;
+    for (var i = 0; i < doc.pageItems.length; i++) doc.pageItems[i].translate(tx, ty);
+    LOG.push("ortalama: " + tx.toFixed(2) + " / " + ty.toFixed(2) + " pt; yeni eksenler on " + (AF + tx).toFixed(2) + ", arka " + (AB + tx).toFixed(2) +
+        "; bosluk sol " + (b[0] + tx - ab[0]).toFixed(2) + " sag " + (ab[2] - b[2] - tx).toFixed(2) + " ust " + (ab[1] - b[1] - ty).toFixed(2) + " alt " + (b[3] + ty - ab[3]).toFixed(2));
+
     var o = new IllustratorSaveOptions(); o.pdfCompatible = true;
     doc.saveAs(new File(OUT + ".ai"), o);
     var p = new PDFSaveOptions(); p.compatibility = PDFCompatibility.ACROBAT7; p.preserveEditability = false;
