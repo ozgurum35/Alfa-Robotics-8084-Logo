@@ -27,16 +27,6 @@ function sym(half, ax) {
     var e = half[half.length - 1]; a[a.length - 1] = { p: e.p, i: e.i, o: mx(e.i, ax) };
     return a.concat(r);
 }
-function bez(P0, P1, P2, P3, t) {
-    var u = 1 - t;
-    return [u * u * u * P0[0] + 3 * u * u * t * P1[0] + 3 * u * t * t * P2[0] + t * t * t * P3[0],
-            u * u * u * P0[1] + 3 * u * u * t * P1[1] + 3 * u * t * t * P2[1] + t * t * t * P3[1]];
-}
-function yAtX(P0, P1, P2, P3, x) {  // cubic monotonic in x: y where it reaches x
-    var lo = 0, hi = 1, inc = P3[0] > P0[0];
-    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2, q = bez(P0, P1, P2, P3, m); if ((q[0] < x) == inc) lo = m; else hi = m; }
-    return bez(P0, P1, P2, P3, (lo + hi) / 2)[1];
-}
 function draw(L, nodes, closed, s) {
     var p = L.pathItems.add();
     for (var i = 0; i < nodes.length; i++) {
@@ -53,23 +43,41 @@ function draw(L, nodes, closed, s) {
 
 // ---- front body, left half (2024 anchors and handles), axis AF ----
 var HPS = [228.01, -90.75];
-var SH = { p: [164.35, -119.57], i: [184.14, -113.11], o: [144.56, -126.02] };
+var SH0 = [164.35, -119.57];               // 2024 shoulder point (direction of the shoulder line)
+var CUFF_O = [104.13, -231.84], CUFF_I = [156.18, -256.36], ARMPIT = [171.23, -225.82];
+function unit(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1]); return [v[0] / l, v[1] / l]; }
+// shoulder: straight line HPS -> outward (2024 direction); sleeve outer edge: straight, parallel to the underarm line,
+// so the sleeve has the same width everywhere; the corner between them is one round arc tangent to both lines
+var SD = unit([SH0[0] - HPS[0], SH0[1] - HPS[1]]);           // along the shoulder, outward
+var UD = unit([ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]]); // along the sleeve, upward
+var K = (function () {  // corner: HPS + SD a = CUFF_O + UD b
+    var den = SD[0] * (-UD[1]) - SD[1] * (-UD[0]), rx = CUFF_O[0] - HPS[0], ry = CUFF_O[1] - HPS[1];
+    var a = (rx * (-UD[1]) - ry * (-UD[0])) / den;
+    return [HPS[0] + SD[0] * a, HPS[1] + SD[1] * a];
+})();
+var FR = 35;                                                    // tangent length of the shoulder round
+var TURN = Math.acos(-(SD[0] * UD[0] + SD[1] * UD[1]));          // direction change at the corner (rad)
+var FH = 4 / 3 * Math.tan(TURN / 4) * FR / Math.tan(TURN / 2);  // circular-arc handle length
+var S1 = [K[0] - SD[0] * FR, K[1] - SD[1] * FR], E1 = [K[0] - UD[0] * FR, K[1] - UD[1] * FR];
+var S1H = [S1[0] + SD[0] * FH, S1[1] + SD[1] * FH], E1H = [E1[0] + UD[0] * FH, E1[1] + UD[1] * FH];
+var SLEEVE_W = Math.abs((CUFF_I[0] - CUFF_O[0]) * (-UD[1]) + (CUFF_I[1] - CUFF_O[1]) * UD[0]);
 var NECK_C = [AF, -98.7];                  // back neck dip at the top (2024: -98.7 at the middle)
 var HEM_C = [AF, -468];                    // straight hem (user: no curve), at the 2024 hem side height
 var NECK_H = [HPS[0] + 13, -95.25];        // HPS handle of the neck / collar top edge
 var bodyHalf = [
     N(NECK_C, null, [AF - 16, -98.7]),
     N(HPS, NECK_H, null),
-    N(SH.p, SH.i, SH.o),
-    N([104.13, -231.84], [136.82, -131.18], null),     // sleeve, outer cuff corner
-    N([156.18, -256.36]),                               // inner cuff corner (straight cuff, user: no curve)
-    N([171.23, -225.82]),                               // armpit (left one; right was 5.4 pt lower)
+    N(S1, null, S1H),                                   // end of the straight shoulder line, start of the round
+    N(E1, E1H, null),                                   // end of the round, start of the straight sleeve edge
+    N(CUFF_O),                                          // sleeve, outer cuff corner
+    N(CUFF_I),                                          // inner cuff corner (straight cuff, user: no curve)
+    N(ARMPIT),                                          // armpit (left one; right was 5.4 pt lower)
     N([167.15, -468.00]),                               // hem side
     N(HEM_C)
 ];
 
 // ---- front collar: outer corner on the shoulder line 47.69 pt from the axis (2024 width), inner corner = HPS ----
-var CO_X = AF - 47.69, CO_Y = yAtX(HPS, HPS, SH.i, SH.p, CO_X), CO = [CO_X, CO_Y];
+var CO_X = AF - 47.69, CO_Y = HPS[1] + (CO_X - HPS[0]) / SD[0] * SD[1], CO = [CO_X, CO_Y];  // on the straight shoulder line
 var F_OUT_C = [AF, -135.0], F_IN_C = [AF, -124.2];
 var OUT_H = [CO_X - 1.0, -135.0];          // 2024 outer curve: handle only at the centre, reaching back to the corner
 var IN_H = [AF - 40.71, -124.2];           // 2024 inner curve: handle only at the centre
@@ -87,15 +95,12 @@ var backBand = [N(bHPS, null, bNH), N(B_TOP_C, [AB - 16, -98.7], [AB + 16, -98.7
 
 // ---- sleeve piping: straight, parallel to the straight cuff, 4.4 pt in (2024 distance), ends on the sleeve edges ----
 function sleevePiping() {
-    var A = [104.13, -231.84], B = [156.18, -256.36], u = [B[0] - A[0], B[1] - A[1]], L = Math.sqrt(u[0] * u[0] + u[1] * u[1]);
+    var A = CUFF_O, B = CUFF_I, u = [B[0] - A[0], B[1] - A[1]], L = Math.sqrt(u[0] * u[0] + u[1] * u[1]);
     var n = [-u[1] / L, u[0] / L]; if (n[1] < 0) n = [-n[0], -n[1]];           // normal pointing into the sleeve
     var d = 4.4, O = [A[0] + n[0] * d, A[1] + n[1] * d];
     function side(q) { return (q[0] - O[0]) * n[0] + (q[1] - O[1]) * n[1]; }   // signed distance to the piping line
-    var lo = 0, hi = 1, P0 = SH.p, P1 = SH.o, P2 = [136.82, -131.18], P3 = A;  // outer sleeve edge, shoulder -> cuff
-    for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (side(bez(P0, P1, P2, P3, m)) > 0) lo = m; else hi = m; }
-    var a = bez(P0, P1, P2, P3, (lo + hi) / 2);
-    var c0 = B, c1 = [171.23, -225.82], s0 = side(c0), s1 = side(c1), t = s0 / (s0 - s1);  // underarm line
-    var b = [c0[0] + t * (c1[0] - c0[0]), c0[1] + t * (c1[1] - c0[1])];
+    function cut(c0, c1) { var s0 = side(c0), s1 = side(c1), t = s0 / (s0 - s1); return [c0[0] + t * (c1[0] - c0[0]), c0[1] + t * (c1[1] - c0[1])]; }
+    var a = cut(E1, A), b = cut(B, ARMPIT);   // straight outer sleeve edge and underarm line
     return [N(a), N(b)];
 }
 
@@ -141,6 +146,12 @@ try {
         for (var j = 0; j < all.length; j++) { var b = all[j]; best = Math.min(best, Math.abs(2 * ax - a[0] - b[0]) + Math.abs(a[1] - b[1])); }
         worst = Math.max(worst, best);
     }
+    // tangency check at both ends of the shoulder round (angle between handle and the adjoining straight line)
+    function ang(u, v) { u = unit(u); v = unit(v); return Math.acos(Math.min(1, u[0] * v[0] + u[1] * v[1])) * 180 / Math.PI; }
+    LOG.push("omuz yuvarlagi teget hatasi: omuz tarafi " + ang([S1H[0] - S1[0], S1H[1] - S1[1]], [S1[0] - HPS[0], S1[1] - HPS[1]]).toFixed(4) +
+        " derece, kol tarafi " + ang([E1[0] - E1H[0], E1[1] - E1H[1]], [CUFF_O[0] - E1[0], CUFF_O[1] - E1[1]]).toFixed(4) + " derece");
+    LOG.push("kol kalinligi (kol ucu ile koltuk alti arasi, dik): " + SLEEVE_W.toFixed(2) + " pt; kenarlar paralel: " +
+        ang([E1[0] - CUFF_O[0], E1[1] - CUFF_O[1]], [ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]]).toFixed(4) + " derece fark");
     LOG.push("simetri sapmasi, tum yollar (pt): " + worst.toFixed(4) + " (" + doc.pathItems.length + " yol, " + all.length + " nokta)");
 
     // centre the front/back pair on the artboard (2024 layout was 104 pt left / 48 pt right, 90 top / 115 bottom)
