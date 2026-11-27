@@ -170,8 +170,17 @@ var DOWN = [SD[1], -SD[0]]; if (DOWN[1] > 0) DOWN = mul(DOWN, -1);   // normal o
 var SA = add(HPS, mul(DOWN, BAR));                    // shoulder cut: shoulder line moved in by one line width
 var RP = FO + PIPE / 2 + BAR;                         // collar cut: outer edge of the piping + one line width (parallel to the collar)
 var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut meets the collar
-var SP = add(SA, mul(SD, (-PX - SA[0]) / SD[0]));     // where it meets the side seam
-function cutY(x) { return SA[1] + (-Math.abs(x) - SA[0]) / SD[0] * SD[1]; }   // shoulder cut height at x
+// the shoulder edge is straight up to S1, then the round (FC, FRAD) begins; the cut follows both one line width
+// inside (user: "üst taraflar omuza paralel kesilmemiş" - a straight cut drifted away from the round near the seam)
+var S1C = add(S1, mul(nS, BAR)), FRC = FRAD - BAR;    // cut: end of its straight part, radius of its round
+var FAE = Math.acos((-PX - FC[0]) / FRC);             // round angle where the cut meets the side seam
+if (FAE < fa0 || FAE > fa0 + fd) throw new Error('desen: omuz kesimi yan dikise yuvarlakta ulasmiyor');
+var SP = onCircle(FC, FRC, FAE);                      // where the cut meets the side seam
+function cutY(x) {                                    // shoulder cut height at x
+    var ax = -Math.abs(x);
+    if (ax >= S1C[0]) return SA[1] + (ax - SA[0]) / SD[0] * SD[1];
+    return FC[1] + Math.sqrt(FRC * FRC - (ax - FC[0]) * (ax - FC[0]));
+}
 // rows: N_ROWS rows of whole squares from the bottom; the shoulder cut passes exactly through the inner top corner of
 // the squares in side column CORNER_COL (1 = nearest the axis), so no small nick is left at a corner. Chosen by
 // sampling all options (scratchpad desen_hesap6.py) for: no piece of a further row showing, no tiny pieces, bottom
@@ -180,7 +189,8 @@ var N_ROWS = 4, CORNER_COL = 2;
 var CUT_TOP = cutY(A1 + (CORNER_COL - 1) * PITCH);    // top of the rows = shoulder cut at that corner
 var PAT_BOTTOM = CUT_TOP - SQ - (N_ROWS - 1) * PITCH;
 var patRegion = bottomArcBack(new PB(mxp(PT)), FN.c, RP, mxp(PT), PT)
-    .line(SP).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line(mxp(SP)).close();
+    .line(S1C).arc(FC, FRC, fa0, FAE).line([-PX, PAT_BOTTOM]).line([PX, PAT_BOTTOM]).line(mxp(SP))
+    .arc(mxp(FC), FRC, Math.PI - FAE, Math.PI - fa0).close();
 function rect(x0, y0, x1, y1) { return [N([x0, y1]), N([x1, y1]), N([x1, y0]), N([x0, y0])]; }   // y0 below y1
 function patTopY(x) {                                    // top of the pattern area at x
     var ax = Math.abs(x);
@@ -292,7 +302,7 @@ try {
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
-        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine paralel, " + BAR.toFixed(3) + " pt iceride; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
+        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
     draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
     draw(Ly, backBand, AB, { fill: C.collar, name: "Arka yaka ribanası" });
