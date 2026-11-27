@@ -44,11 +44,17 @@ function unclip(g) {
         for (var i = 0; i < masks.length; i++) masks[i].remove();
     }
 }
-function importLogo(pdf, dest) {
+function importLogo(pdf, dest, keepClips) {  // keepClips: owner's EPS, whose clipping masks belong to the artwork
     var src = app.open(new File(pdf));
-    var L = src.layers[0], grp = L.groupItems.add();
-    for (var i = L.pageItems.length - 1; i >= 0; i--) if (L.pageItems[i] != grp && L.pageItems[i].parent == L) L.pageItems[i].move(grp, ElementPlacement.PLACEATBEGINNING);
-    unclip(grp);
+    var grp = src.layers[0].groupItems.add();
+    for (var l = src.layers.length - 1; l >= 0; l--) {
+        var L = src.layers[l]; L.locked = false; L.visible = true;
+        for (var i = L.pageItems.length - 1; i >= 0; i--) if (L.pageItems[i] != grp && L.pageItems[i].parent == L) L.pageItems[i].move(grp, ElementPlacement.PLACEATBEGINNING);
+    }
+    if (!keepClips) unclip(grp);
+    // invisible paths (no fill, no stroke, not a mask) draw nothing; the FIRST EPS carries such crop-mark points
+    // 8000 pt away, which wreck the logo's bounds (the 2024 jersey had inherited them)
+    for (var i = src.pathItems.length - 1; i >= 0; i--) { var p = src.pathItems[i]; if (!p.filled && !p.stroked && !p.clipping) p.remove(); }
     var out = grp.duplicate(dest, ElementPlacement.PLACEATEND);
     src.close(SaveOptions.DONOTSAVECHANGES);
     return out;
@@ -111,7 +117,8 @@ function main() {
         [[650, -306, 698, -324], "GroupItem", "sponsor Ford"], [[565, -338, 621, -361], "GroupItem", "sponsor HKN"],
         [[653, -338, 694, -361], "GroupItem", "sponsor YouTube"], [[569, -370, 617, -396], "GroupItem", "sponsor HLS Filo"],
         [[660, -369, 687, -396], "GroupItem", "sponsor Plascam"],
-        [[372, -172, 415, -212], "RasterItem", "eski FYF logosu (raster)"]];
+        [[372, -172, 415, -212], "RasterItem", "eski FYF logosu (raster)"],
+        [[115, 8078, 237, -8305], "GroupItem", "eski FIRST logosu (2024 çizimi, başıboş noktalarla)"]];
     var items = [];
     for (var i = 0; i < del.length; i++) items.push(findOne(L, del[i][0], del[i][1]));
     for (var i = 0; i < items.length; i++) { items[i].remove(); LOG.push("silindi: " + del[i][2]); }
@@ -148,9 +155,16 @@ function main() {
     fit(em, 0, 97, AX_B, -191.5);
     LOG.push("yazı logo " + bnd(wm).join(", ") + " | amblem " + bnd(em).join(", "));
 
+    // 4a. left sleeve: official FIRST logo (firstinspires.org/brand/logos-guidelines package), vertical, CMYK reverse
+    //     (white wordmark, for dark backgrounds); 30 pt high, centred where the 2024 drawing was (135 / -188 pt)
+    var KL = doc.layers.add(); KL.name = "Kurum logoları";
+    var fi = importLogo(LOGOS + "FIRST/FIRST logo/Vertical/CMYK/FIRST_VerticalCMYK_reverse.eps", KL, true);
+    fi.name = "FIRST - Vertical CMYK reverse (resmî)";
+    fit(fi, 0, 30, 135, -188);
+    LOG.push("FIRST " + bnd(fi).join(", "));
+
     // 4b. right sleeve: Fikret Yüksel Eğitim Vakfı, vertical, "coloured icon, white text" (their guide: dark backgrounds),
     //     guide CMYK values; mirror of the FIRST logo on the left sleeve (centre 135 / -188 pt), 44 pt high
-    var KL = doc.layers.add(); KL.name = "Kurum logoları";
     var fy = importSvg(LOGOS + "Fikret Yuksel Egitim Vakfi/Fikret Yüksel Eğitim Vakfı/SVG/Dikey/EV D Renk Simge Beyaz Metin.svg", KL,
         { "febe40": [0, 27, 85, 0], "622b7f": [75, 100, 13, 3], "384a9f": [91, 82, 1, 0], "ffffff": [0, 0, 0, 0] });
     fy.name = "Fikret Yüksel Eğitim Vakfı - Dikey, Renkli simge beyaz metin";
