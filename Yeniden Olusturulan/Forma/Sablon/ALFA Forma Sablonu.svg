@@ -17,17 +17,17 @@
 				l-19.06,8.629c-8.025,3.633-15.47,8.431-22.094,14.239v93.055h189.14v-93.055c-6.624-5.808-14.068-10.606-22.094-14.239
 				L291.161,125.116z"/>
 		</defs>
-		<clipPath id="Desen_alani_kirpma_00000124877548618229120910000012398607065634363578_">
+		<clipPath id="Desen_alani_kirpma_00000059273470788454474470000012032645519128652673_">
 			<use xlink:href="#Desen_alani_kirpma"  overflow="visible"/>
 		</clipPath>
 		
-			<linearGradient id="Kareler_00000094604308004905562300000011615621114900245432_" gradientUnits="userSpaceOnUse" x1="781.1389" y1="728.323" x2="904.4911" y2="728.323" gradientTransform="matrix(-4.371139e-08 -1 1 -4.371139e-08 -490.578 1022.178)">
+			<linearGradient id="Kareler_00000055679710474711292280000013521980557768521098_" gradientUnits="userSpaceOnUse" x1="781.1389" y1="728.323" x2="904.4911" y2="728.323" gradientTransform="matrix(-4.371139e-08 -1 1 -4.371139e-08 -490.578 1022.178)">
 			<stop  offset="0" style="stop-color:#282A38"/>
 			<stop  offset="0.5" style="stop-color:#1B365F"/>
 			<stop  offset="1" style="stop-color:#67C2ED"/>
 		</linearGradient>
 		
-			<path id="Kareler" clip-path="url(#Desen_alani_kirpma_00000124877548618229120910000012398607065634363578_)" fill="url(#Kareler_00000094604308004905562300000011615621114900245432_)" d="
+			<path id="Kareler" clip-path="url(#Desen_alani_kirpma_00000059273470788454474470000012032645519128652673_)" fill="url(#Kareler_00000055679710474711292280000013521980557768521098_)" d="
 			M241.857,216.369h24.67v24.67h-24.67V216.369z M208.963,216.369h24.67v24.67h-24.67V216.369z M274.751,216.369h24.67v24.67h-24.67
 			V216.369z M176.069,216.369h24.67v24.67h-24.67V216.369z M307.645,216.369h24.67v24.67h-24.67V216.369z M143.175,216.369h24.67
 			v24.67h-24.67V216.369z M241.857,183.475h24.67v24.67h-24.67V183.475z M208.963,183.475h24.67v24.67h-24.67V183.475z
@@ -42,64 +42,10 @@
 <g id="Yaka">
 	<path id="Ön__x2013__arka_yaka_içi" fill="#52B2D5" d="M199.955,109.015c24.078,10.6,51.502,10.6,75.58,0
 		c-2.335,19.097-18.551,33.45-37.79,33.45S202.29,128.112,199.955,109.015z"/>
-	<g id="Ön_yaka_ribanası">
-		<defs>
-			<path id="On_yaka_kirpma" d="M199.955,109.015l-9.919,4.491c4.373,22.898,24.397,39.459,47.709,39.459
-				s43.336-16.562,47.709-39.459l-9.919-4.491c-2.335,19.097-18.551,33.45-37.79,33.45S202.29,128.112,199.955,109.015z"/>
-		</defs>
-		<clipPath id="On_yaka_kirpma_00000112617952137643177730000010170585327866580375_">
-			<use xlink:href="#On_yaka_kirpma"  overflow="visible"/>
-		</clipPath>
-		
-			<radialGradient id="Yaka_gecis_dairesi_00000144332360793774509150000001025809907650604730_" cx="237.745" cy="104.3935" r="48.5715" gradientUnits="userSpaceOnUse">
-			<stop  offset="0.7838" style="stop-color:#67C2ED"/>
-			<stop  offset="0.8098" style="stop-color:#67C2ED"/>
-			<stop  offset="0.8217" style="stop-color:#5EB6E0"/>
-			<stop  offset="0.8335" style="stop-color:#4998C2"/>
-			<stop  offset="0.8454" style="stop-color:#35739C"/>
-			<stop  offset="0.8573" style="stop-color:#27537C"/>
-			<stop  offset="0.8692" style="stop-color:#1F3E67"/>
-			<stop  offset="0.8811" style="stop-color:#1B365F"/>
-			<stop  offset="0.9027" style="stop-color:#1B365F"/>
-			<stop  offset="0.9189" style="stop-color:#1E365C"/>
-			<stop  offset="0.9351" style="stop-color:#233455"/>
-			<stop  offset="0.9514" style="stop-color:#27314C"/>
-			<stop  offset="0.9676" style="stop-color:#282E42"/>
-			<stop  offset="0.9838" style="stop-color:#282B3B"/>
-			<stop  offset="1" style="stop-color:#282A38"/>
-		</radialGradient>
-		
-			<circle id="Yaka_gecis_dairesi" clip-path="url(#On_yaka_kirpma_00000112617952137643177730000010170585327866580375_)" fill="url(#Yaka_gecis_dairesi_00000144332360793774509150000001025809907650604730_)" cx="237.745" cy="104.393" r="48.572"/>
-	</g>
-	<g id="Arka_yaka_ribanası">
-		<defs>
-			<path id="Arka_yaka_kirpma" d="M566.355,109.015c24.078,10.6,51.502,10.6,75.58,0l12.365,5.598
-				c-31.241,17.136-69.069,17.136-100.31,0L566.355,109.015z"/>
-		</defs>
-		<clipPath id="Arka_yaka_kirpma_00000180334699651209738620000005687704127889300387_">
-			<use xlink:href="#Arka_yaka_kirpma"  overflow="visible"/>
-		</clipPath>
-		
-			<radialGradient id="Yaka_gecis_dairesi_00000107550023593109034770000010712998627705593223_" cx="604.145" cy="23.1734" r="104.2916" gradientUnits="userSpaceOnUse">
-			<stop  offset="0.8993" style="stop-color:#67C2ED"/>
-			<stop  offset="0.9114" style="stop-color:#67C2ED"/>
-			<stop  offset="0.9169" style="stop-color:#5EB6E0"/>
-			<stop  offset="0.9225" style="stop-color:#4998C2"/>
-			<stop  offset="0.928" style="stop-color:#35739C"/>
-			<stop  offset="0.9336" style="stop-color:#27537C"/>
-			<stop  offset="0.9391" style="stop-color:#1F3E67"/>
-			<stop  offset="0.9446" style="stop-color:#1B365F"/>
-			<stop  offset="0.9547" style="stop-color:#1B365F"/>
-			<stop  offset="0.9622" style="stop-color:#1E365C"/>
-			<stop  offset="0.9698" style="stop-color:#233455"/>
-			<stop  offset="0.9773" style="stop-color:#27314C"/>
-			<stop  offset="0.9849" style="stop-color:#282E42"/>
-			<stop  offset="0.9924" style="stop-color:#282B3B"/>
-			<stop  offset="1" style="stop-color:#282A38"/>
-		</radialGradient>
-		
-			<circle id="Yaka_gecis_dairesi_00000026140357396624526150000008820720212342951356_" clip-path="url(#Arka_yaka_kirpma_00000180334699651209738620000005687704127889300387_)" fill="url(#Yaka_gecis_dairesi_00000107550023593109034770000010712998627705593223_)" cx="604.145" cy="23.173" r="104.292"/>
-	</g>
+	<path id="Ön_yaka_ribanası" fill="#1B365F" d="M199.955,109.015l-9.919,4.491c4.373,22.898,24.397,39.459,47.709,39.459
+		s43.336-16.562,47.709-39.459l-9.919-4.491c-2.335,19.097-18.551,33.45-37.79,33.45S202.29,128.112,199.955,109.015z"/>
+	<path id="Arka_yaka_ribanası" fill="#1B365F" d="M566.355,109.015c24.078,10.6,51.502,10.6,75.58,0l12.365,5.598
+		c-31.241,17.136-69.069,17.136-100.31,0L566.355,109.015z"/>
 </g>
 <g id="Biye">
 	<path id="Ön_yaka_biyesi" fill="#52B2D5" d="M190.505,113.293c4.28,22.717,24.123,39.172,47.24,39.172s42.961-16.454,47.24-39.172

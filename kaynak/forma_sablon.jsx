@@ -15,26 +15,6 @@ var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
-// collar rib across its width, t = 0 at the upper (inner) edge to 1 at the lower (outer) edge (user 2026-11-28):
-// solid logo light blue, then solid logo navy, each a clear band ("belirgin"), then into the body colour; the blends
-// between the bands are eased (smoothstep, 5 extra stops each) so they stay gradual ("yavaş yavaş")
-var COLLAR_KEYS = [[0, "light"], [0.12, "light"], [0.45, "navy"], [0.55, "navy"], [1, "body"]];   // user: bands, then "çok keskin" -> narrower bands, longer blends
-function mixCMYK(a, b, w) {
-    function ch(n) { return a[n] + (b[n] - a[n]) * w; }
-    return cmyk(ch("cyan"), ch("magenta"), ch("yellow"), ch("black"));
-}
-function collarStops(raw) {                       // -> [[t, CMYKColor], ...] in t order
-    var out = [];
-    for (var k = 0; k < COLLAR_KEYS.length; k++) {
-        var t = COLLAR_KEYS[k][0], c = raw[COLLAR_KEYS[k][1]];
-        out.push([t, mixCMYK(c, c, 0)]);
-        if (k + 1 < COLLAR_KEYS.length && COLLAR_KEYS[k + 1][1] != COLLAR_KEYS[k][1]) {
-            var t1 = COLLAR_KEYS[k + 1][0], c1 = raw[COLLAR_KEYS[k + 1][1]];
-            for (var e = 1; e < 6; e++) { var f = e / 6; out.push([t + (t1 - t) * f, mixCMYK(c, c1, f * f * (3 - 2 * f))]); }
-        }
-    }
-    return out;
-}
 // body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
 var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0) };
 
@@ -288,7 +268,6 @@ try {
         var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = c;
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
-    var RAW = { light: LOGO.light, navy: LOGO.navy, body: C.body };   // CMYK values, before they become swatches
     C.body = swatch("ALFA Füme Lacivert", C.body);
     C.inside = swatch("ALFA Forma Camgöbeği", C.inside);
     LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
@@ -327,34 +306,9 @@ try {
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
         " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi yakaya paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
-    // collar rib (user 2026-11-28): across the rib, from its lower (outer) edge to its upper (inner) edge: body smoky
-    // navy -> logo navy -> logo light blue, the same all round the collar (a top-to-bottom gradient over the band's
-    // height changed colour along the band instead). Made as a disc on the collar circle's centre with a radial
-    // gradient (Illustrator centres it on the disc and runs it to the rim), clipped to the band; stops at the rib's radii.
-    var bands = [[frontBand, AF, FN.c, FN.R, FO, "Ön"], [backBand, AB, BN.c, BN.R, BO, "Arka"]];
-    for (var i = 0; i < 2; i++) {
-        var B = bands[i], rin = B[3] / B[4] * 100;
-        var yg = doc.gradients.add(); yg.name = "ALFA Forma " + B[5] + " Yaka Geçişi"; yg.type = GradientType.RADIAL;
-        // Illustrator refuses a ramp point on or past a neighbour: end stops first, then each new stop between them in
-        // order; colours afterwards by position. All stops are process colours with the swatch values (giving swatch
-        // colours to stops of a gradient with added stops turned every swatch stop into the last swatch set)
-        var cs = collarStops(RAW), n = cs.length;
-        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[1].rampPoint = 100;
-        for (var j = 1; j < n - 1; j++) yg.gradientStops.add().rampPoint = rin + (100 - rin) * cs[j][0];
-        var objs = []; for (var j = 0; j < n; j++) { objs.push(yg.gradientStops[j]); objs[j].midPoint = 50; }
-        objs.sort(function (p, q) { return p.rampPoint - q.rampPoint; });
-        for (var j = 0; j < n; j++) objs[j].color = cs[j][1];
-        var dbg = []; for (var j = 0; j < yg.gradientStops.length; j++) { var q = yg.gradientStops[j], c = q.color; if (c.typename == "SpotColor") c = c.spot.color;
-            dbg.push(q.rampPoint.toFixed(1) + ":" + Math.round(c.cyan) + "/" + Math.round(c.magenta) + "/" + Math.round(c.yellow) + "/" + Math.round(c.black)); }
-        LOG.push(B[5] + " yaka gecis duraklari (konum %: CMYK): " + dbg.join("  "));
-        var yc = new GradientColor(); yc.gradient = yg;
-        var g = Ly.groupItems.add(); g.name = B[5] + " yaka ribanası";
-        var b0 = [B[2][0], B[2][1] - B[4]];
-        draw(g, new PB(b0).arc(B[2], B[4], -Math.PI / 2, 1.5 * Math.PI).close(), B[1], { fill: yc, name: "Yaka gecis dairesi" });
-        // letters and spaces only (SVG reference bug, see the pattern clip)
-        draw(g, B[0], B[1], { fill: null, name: (i ? "Arka" : "On") + " yaka kirpma" });
-        g.clipped = true;
-    }
+    // collar rib: solid logo navy (user 2026-11-28 chose this over light blue -> navy -> body gradients)
+    draw(Ly, frontBand, AF, { fill: LOGO.navy, name: "Ön yaka ribanası" });
+    draw(Ly, backBand, AB, { fill: LOGO.navy, name: "Arka yaka ribanası" });
     draw(Lp, frontPipe, AF, { fill: C.inside, name: "Ön yaka biyesi" });
     draw(Lp, backPipe, AB, { fill: C.inside, name: "Arka yaka biyesi" });
     var axes = [[AF, "Ön"], [AB, "Arka"]];
@@ -378,7 +332,7 @@ try {
         var it = doc.pathItems[i], pp = it.pathPoints, ax = pp[0].anchor[0] < (AF + AB) / 2 ? AF : AB;
         for (var k = 0; k < pp.length; k++) {
             all.push(pp[k].anchor, pp[k].leftDirection, pp[k].rightDirection);
-            if (it.layer.name == "Gövde" || it.layer.name == "Desen" || it.name == "Yaka gecis dairesi") continue;  // clipped fills
+            if (it.layer.name == "Gövde" || it.layer.name == "Desen") continue;
             var q = [-Math.abs(pp[k].anchor[0] - ax), pp[k].anchor[1]];
             if (-q[0] >= HW - 1e-6) worstUp = Math.max(worstUp, dot(sub(q, HPS), up));
         }
