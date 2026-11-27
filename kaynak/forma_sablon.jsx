@@ -1,108 +1,142 @@
-﻿﻿// ALFA 8084 blank jersey template (forma şablonu) = the 2024 forma outline (D:/alfa/2024/2024 forma/Forma 2024.ai,
-// the user's original template) without logos and pattern, with its line errors fixed:
-//  - body was asymmetric (armpits 5.4 pt apart in height, one shoulder without handles, cuffs ~2 pt off,
-//    one-handle hem curve) -> left half kept, mirrored about the body axis, hem made symmetric
-//  - front collar 2.7 pt / back collar 1.9 pt off the axis and tilted, front collar band an open path
-//    -> collar rebuilt symmetric on the axis, closed; collar corners placed on the shoulder line (no sliver)
-//  - two invisible stray paths dropped
-// Coordinates in pt, taken from the 2024 file (same artboard); front axis AF, back = front shifted by DX.
+﻿// ALFA 8084 blank jersey template (forma şablonu), drawn from scratch with exact geometry.
+// Keeps the look of the user's 2024 forma (D:/alfa/2024/2024 forma/Forma 2024.ai): same size, proportions,
+// neck, sleeve and colours; but every line is a defined shape, so there are no drawing errors:
+//  - body: mirrored about the axis; straight shoulder + circular round tangent to the straight sleeve edge;
+//    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
+//  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
+//  - piping: filled 1 pt strips that end exactly on the shoulder line / sleeve edges (nothing sticks out)
+// Units pt, 2024 artboard; coordinates relative to the body axis (x = 0), placed at AF (front) and AB (back).
 var SRC = "C:/Users/ZGR~1/AppData/Local/Temp/claude/07b8247c8877bf55/b9e47a40-38b7-4c58-8c96-451ed2262162/scratchpad/Forma_2024_kopya.ai";
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu";
-var AF = 265.8, AB = 632.2, DX = AB - AF;
+var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
 var C = { body: cmyk(79, 71, 55, 72), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
 
-// node {p, i, o}: anchor, incoming and outgoing handle (null = none)
+// ---- vector helpers ----
+function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+function mul(a, k) { return [a[0] * k, a[1] * k]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+function unit(v) { return mul(v, 1 / Math.sqrt(dot(v, v))); }
+function mxp(p) { return [-p[0], p[1]]; }                          // mirror about the axis
+function ang(p, c) { return Math.atan2(p[1] - c[1], p[0] - c[0]); }
+function onCircle(c, R, a) { return [c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)]; }
+function lineCircle(A, D, c, R) {                                   // A + D t on the circle, larger root (D unit)
+    var f = sub(A, c), b = dot(f, D), q = dot(f, f) - R * R;
+    return add(A, mul(D, -b + Math.sqrt(b * b - q)));
+}
+function circleThrough(hw, top, depth) {                            // circle through (+-hw, top), lowest point (0, top - depth)
+    var R = (hw * hw + depth * depth) / (2 * depth);
+    return { c: [0, top - depth + R], R: R };
+}
+
+// ---- path builder: nodes {p, i, o}; arcs become cubic segments of at most 90 degrees ----
 function N(p, i, o) { return { p: p, i: i || null, o: o || null }; }
-function mx(v, ax) { return v ? [2 * ax - v[0], v[1]] : null; }
-function mir(n, ax) { return { p: mx(n.p, ax), i: mx(n.o, ax), o: mx(n.i, ax) }; }
-function move(n, dx) { var f = function (v) { return v ? [v[0] + dx, v[1]] : null; }; return { p: f(n.p), i: f(n.i), o: f(n.o) }; }
-// closed symmetric path: half runs from an axis point round the left side to an axis point
-function sym(half, ax) {
+function PB(p0) { this.n = [N(p0)]; }
+PB.prototype.line = function (p) { this.n.push(N(p)); return this; };
+PB.prototype.arc = function (c, R, a0, a1) {                       // current point must be onCircle(c, R, a0)
+    var m = Math.max(1, Math.ceil(Math.abs(a1 - a0) / (Math.PI / 2) - 1e-9)), s = (a1 - a0) / m, k = 4 / 3 * Math.tan(s / 4) * R;
+    for (var j = 1; j <= m; j++) {
+        var a = a0 + s * (j - 1), b = a0 + s * j, last = this.n[this.n.length - 1], pb = onCircle(c, R, b);
+        last.o = [last.p[0] - k * Math.sin(a), last.p[1] + k * Math.cos(a)];
+        this.n.push(N(pb, [pb[0] + k * Math.sin(b), pb[1] - k * Math.cos(b)], null));
+    }
+    return this;
+};
+PB.prototype.close = function () {                                   // merge a last node that repeats the first
+    var f = this.n[0], l = this.n[this.n.length - 1];
+    if (Math.abs(f.p[0] - l.p[0]) + Math.abs(f.p[1] - l.p[1]) < 1e-6) { f.i = l.i; this.n.pop(); }
+    return this.n;
+};
+function mirNode(n) { return { p: mxp(n.p), i: n.o ? mxp(n.o) : null, o: n.i ? mxp(n.i) : null }; }
+// closed symmetric path from a left half that runs from an axis point to an axis point
+function sym(half) {
     var a = half.slice(), r = [];
-    for (var i = half.length - 2; i >= 1; i--) r.push(mir(half[i], ax));
-    a[0] = { p: half[0].p, i: mx(half[0].o, ax), o: half[0].o };
-    var e = half[half.length - 1]; a[a.length - 1] = { p: e.p, i: e.i, o: mx(e.i, ax) };
+    for (var i = half.length - 2; i >= 1; i--) r.push(mirNode(half[i]));
+    a[0] = { p: half[0].p, i: half[0].o ? mxp(half[0].o) : null, o: half[0].o };
+    var e = half[half.length - 1]; a[a.length - 1] = { p: e.p, i: e.i, o: e.i ? mxp(e.i) : null };
     return a.concat(r);
 }
-function draw(L, nodes, closed, s) {
+function draw(L, nodes, ax, s) {
     var p = L.pathItems.add();
+    function f(v) { return [v[0] + ax, v[1]]; }
     for (var i = 0; i < nodes.length; i++) {
         var q = p.pathPoints.add(), n = nodes[i];
-        q.anchor = n.p; q.leftDirection = n.i || n.p; q.rightDirection = n.o || n.p;
+        q.anchor = f(n.p); q.leftDirection = f(n.i || n.p); q.rightDirection = f(n.o || n.p);
         q.pointType = (n.i && n.o) ? PointType.SMOOTH : PointType.CORNER;
     }
-    p.closed = closed;
-    p.filled = !!s.fill; if (s.fill) p.fillColor = s.fill;
-    p.stroked = !!s.stroke; if (s.stroke) { p.strokeColor = s.stroke; p.strokeWidth = s.w; p.strokeCap = StrokeCap.BUTTENDCAP; }
-    p.name = s.name || "";
+    p.closed = true; p.filled = true; p.fillColor = s.fill; p.stroked = false; p.name = s.name;
     return p;
 }
 
-// ---- front body, left half (2024 anchors and handles), axis AF ----
-var HPS = [228.01, -90.75];
-var SH0 = [164.35, -119.57];               // 2024 shoulder point (direction of the shoulder line)
-var CUFF_O = [104.13, -231.84], CUFF_I = [156.18, -256.36], ARMPIT = [171.23, -225.82];
-function unit(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1]); return [v[0] / l, v[1] / l]; }
-// shoulder: straight line HPS -> outward (2024 direction); sleeve outer edge: straight, parallel to the underarm line,
-// so the sleeve has the same width everywhere; the corner between them is one round arc tangent to both lines
-var SD = unit([SH0[0] - HPS[0], SH0[1] - HPS[1]]);           // along the shoulder, outward
-var UD = unit([ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]]); // along the sleeve, upward
-var K = (function () {  // corner: HPS + SD a = CUFF_O + UD b
-    var den = SD[0] * (-UD[1]) - SD[1] * (-UD[0]), rx = CUFF_O[0] - HPS[0], ry = CUFF_O[1] - HPS[1];
-    var a = (rx * (-UD[1]) - ry * (-UD[0])) / den;
-    return [HPS[0] + SD[0] * a, HPS[1] + SD[1] * a];
+// ---- measures (2024 drawing) ----
+var HW = 37.79, TOP = -90.75;             // neck half width at the shoulder top, shoulder top height
+var BACK_DIP = 7.95;                      // back neckline: lowest at the centre, 7.95 below the shoulder top
+var FRONT_DEPTH = 33.45;                  // front neck (inner edge of the rib) at the centre
+var T = 10.5;                             // rib band thickness, front and back (2024: 9.9-11.3, uneven)
+var PIPE = 1;                             // piping width
+var HEM = -468;
+var HPS = [-HW, TOP];
+var SD = unit([-63.66, -28.82]);          // shoulder line direction, outward (2024 slope)
+var CUFF_I = [-109.62, -256.36], ARMPIT = [-94.57, -225.82];
+var UD = unit(sub(ARMPIT, CUFF_I));       // along the sleeve, towards the body
+var SLEEVE_W = 57.53;
+var CUFF_O = add(CUFF_I, mul([-UD[1], UD[0]], SLEEVE_W));        // cuff exactly perpendicular to the sleeve
+var FR = 35;                              // tangent length of the shoulder round
+
+// corner of shoulder line and outer sleeve edge, and the circular round tangent to both
+var K = (function () {  // HPS + SD a = CUFF_O + UD b
+    var den = SD[0] * (-UD[1]) - SD[1] * (-UD[0]), r = sub(CUFF_O, HPS);
+    var a = (r[0] * (-UD[1]) - r[1] * (-UD[0])) / den;
+    return add(HPS, mul(SD, a));
 })();
-var FR = 35;                                                    // tangent length of the shoulder round
-var TURN = Math.acos(-(SD[0] * UD[0] + SD[1] * UD[1]));          // direction change at the corner (rad)
-var FH = 4 / 3 * Math.tan(TURN / 4) * FR / Math.tan(TURN / 2);  // circular-arc handle length
-var S1 = [K[0] - SD[0] * FR, K[1] - SD[1] * FR], E1 = [K[0] - UD[0] * FR, K[1] - UD[1] * FR];
-var S1H = [S1[0] + SD[0] * FH, S1[1] + SD[1] * FH], E1H = [E1[0] + UD[0] * FH, E1[1] + UD[1] * FH];
-var SLEEVE_W = Math.abs((CUFF_I[0] - CUFF_O[0]) * (-UD[1]) + (CUFF_I[1] - CUFF_O[1]) * UD[0]);
-var NECK_C = [AF, -98.7];                  // back neck dip at the top (2024: -98.7 at the middle)
-var HEM_C = [AF, -468];                    // straight hem (user: no curve), at the 2024 hem side height
-var NECK_H = [HPS[0] + 13, -95.25];        // HPS handle of the neck / collar top edge
-var bodyHalf = [
-    N(NECK_C, null, [AF - 16, -98.7]),
-    N(HPS, NECK_H, null),
-    N(S1, null, S1H),                                   // end of the straight shoulder line, start of the round
-    N(E1, E1H, null),                                   // end of the round, start of the straight sleeve edge
-    N(CUFF_O),                                          // sleeve, outer cuff corner
-    N(CUFF_I),                                          // inner cuff corner (straight cuff, user: no curve)
-    N(ARMPIT),                                          // armpit (left one; right was 5.4 pt lower)
-    N([ARMPIT[0], -468.00]),                            // hem side: straight down from the armpit (2024 widened 4.1 pt)
-    N(HEM_C)
-];
+var S1 = sub(K, mul(SD, FR)), E1 = sub(K, mul(UD, FR));
+var TURN = Math.acos(dot(SD, mul(UD, -1)));
+var FRAD = FR / Math.tan(TURN / 2);
+var nS = [-SD[1], SD[0]]; if (dot(nS, sub(E1, S1)) < 0) nS = mul(nS, -1);
+var FC = add(S1, mul(nS, FRAD));
+var fa0 = ang(S1, FC), fa1 = ang(E1, FC), fd = fa1 - fa0;
+while (fd > Math.PI) fd -= 2 * Math.PI; while (fd <= -Math.PI) fd += 2 * Math.PI;
 
-// ---- front collar: outer corner on the shoulder line 47.69 pt from the axis (2024 width), inner corner = HPS ----
-var CO_X = AF - 47.69, CO_Y = HPS[1] + (CO_X - HPS[0]) / SD[0] * SD[1], CO = [CO_X, CO_Y];  // on the straight shoulder line
-var F_OUT_C = [AF, -135.0], F_IN_C = [AF, -124.2];
-var OUT_H = [CO_X - 1.0, -135.0];          // 2024 outer curve: handle only at the centre, reaching back to the corner
-var IN_H = [AF - 40.71, -124.2];           // 2024 inner curve: handle only at the centre
-var outerCurve = [N(CO), N(F_OUT_C, OUT_H, mx(OUT_H, AF)), N(mx(CO, AF))];
-var frontBand = outerCurve.concat([N(mx(HPS, AF)), N(F_IN_C, mx(IN_H, AF), IN_H), N(HPS)]);
-var frontInside = [N(HPS, null, NECK_H), N(NECK_C, [AF - 16, -98.7], [AF + 16, -98.7]), N(mx(HPS, AF), mx(NECK_H, AF), null),
-                   N(mx(CO, AF)), N(F_OUT_C, mx(OUT_H, AF), OUT_H), N(CO)];
-
-// ---- back collar band (2024: ~10 pt deep at the middle, ~5.6 pt at the sides), on the back axis ----
-var bHPS = [HPS[0] + DX, HPS[1]], bCO = [CO[0] + DX, CO[1]], bNH = [NECK_H[0] + DX, NECK_H[1]];
-var B_TOP_C = [AB, -98.7], B_BOT_C = [AB, -108.8], B_H = [bCO[0] + 11, -106.2];
-var backBottom = [N(bCO, null, B_H), N(B_BOT_C, [AB - 20, -108.8], [AB + 20, -108.8]), N(mx(bCO, AB), mx(B_H, AB), null)];
-var backBand = [N(bHPS, null, bNH), N(B_TOP_C, [AB - 16, -98.7], [AB + 16, -98.7]), N(mx(bHPS, AB), mx(bNH, AB), null),
-                N(mx(bCO, AB), null, mx(B_H, AB)), N(B_BOT_C, [AB + 20, -108.8], [AB - 20, -108.8]), N(bCO, B_H, null)];
-
-// ---- sleeve piping: straight, parallel to the straight cuff, 4.4 pt in (2024 distance), ends on the sleeve edges ----
-function sleevePiping() {
-    var A = CUFF_O, B = CUFF_I, u = [B[0] - A[0], B[1] - A[1]], L = Math.sqrt(u[0] * u[0] + u[1] * u[1]);
-    var n = [-u[1] / L, u[0] / L]; if (n[1] < 0) n = [-n[0], -n[1]];           // normal pointing into the sleeve
-    var d = 4.4, O = [A[0] + n[0] * d, A[1] + n[1] * d];
-    function side(q) { return (q[0] - O[0]) * n[0] + (q[1] - O[1]) * n[1]; }   // signed distance to the piping line
-    function cut(c0, c1) { var s0 = side(c0), s1 = side(c1), t = s0 / (s0 - s1); return [c0[0] + t * (c1[0] - c0[0]), c0[1] + t * (c1[1] - c0[1])]; }
-    var a = cut(E1, A), b = cut(B, ARMPIT);   // straight outer sleeve edge and underarm line
-    return [N(a), N(b)];
+// collar circles
+var BN = circleThrough(HW, TOP, BACK_DIP);        // back neckline (body top edge)
+var FN = circleThrough(HW, TOP, FRONT_DEPTH);     // front neck = inner edge of the front rib
+function shoulderPt(c, R) { return lineCircle(HPS, SD, c, R); }   // left shoulder line meets the circle
+function bottomArc(pb, c, R, from, to) {          // left -> right through the lowest point
+    var a = ang(from, c), b = ang(to, c); if (b < a) b += 2 * Math.PI;
+    return pb.arc(c, R, a, b);
 }
+function bottomArcBack(pb, c, R, from, to) {      // right -> left through the lowest point
+    var a = ang(from, c), b = ang(to, c); if (b > a) b -= 2 * Math.PI;
+    return pb.arc(c, R, a, b);
+}
+
+// ---- body, left half: back-neck centre -> neck -> shoulder -> round -> sleeve -> cuff -> armpit -> side -> hem centre ----
+var bodyHalf = new PB([0, TOP - BACK_DIP])
+    .arc(BN.c, BN.R, -Math.PI / 2, ang(HPS, BN.c))
+    .line(S1).arc(FC, FRAD, fa0, fa0 + fd)
+    .line(CUFF_O).line(CUFF_I).line(ARMPIT).line([ARMPIT[0], HEM]).line([0, HEM]).n;
+var BODY = sym(bodyHalf);
+
+// ---- front collar: inside (back of the neck, seen through the opening) and the rib band ----
+var FO = FN.R + T, FCO = shoulderPt(FN.c, FO);   // outer edge meets the shoulder line
+var frontInside = bottomArcBack(bottomArc(new PB(HPS), BN.c, BN.R, HPS, mxp(HPS)), FN.c, FN.R, mxp(HPS), HPS).close();
+var frontBand = bottomArcBack(bottomArc(new PB(HPS).line(FCO), FN.c, FO, FCO, mxp(FCO)).line(mxp(HPS)), FN.c, FN.R, mxp(HPS), HPS).close();
+// ---- back collar rib: between the back neckline and a concentric arc T lower ----
+var BO = BN.R + T, BCO = shoulderPt(BN.c, BO);
+var backBand = bottomArcBack(bottomArc(new PB(HPS), BN.c, BN.R, HPS, mxp(HPS)).line(mxp(BCO)), BN.c, BO, mxp(BCO), BCO).close();
+
+// ---- piping strips (PIPE wide, centred on the rib's outer edge / 4.4 pt inside the cuff) ----
+function ringStrip(c, R) {                        // arc strip between R -+ PIPE/2, cut exactly by both shoulder lines
+    var a = shoulderPt(c, R - PIPE / 2), b = shoulderPt(c, R + PIPE / 2);
+    return bottomArcBack(bottomArc(new PB(a), c, R - PIPE / 2, a, mxp(a)).line(mxp(b)), c, R + PIPE / 2, mxp(b), b).close();
+}
+var frontPipe = ringStrip(FN.c, FO), backPipe = ringStrip(BN.c, BO);
+var p0 = add(CUFF_O, mul(UD, 4.4 - PIPE / 2)), p1 = add(CUFF_I, mul(UD, 4.4 - PIPE / 2));
+var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIPE)))];
+var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
 
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
@@ -117,54 +151,59 @@ try {
     var Ly = doc.layers.add(); Ly.name = "Yaka";
     var Lp = doc.layers.add(); Lp.name = "Biye";
 
-    var body = sym(bodyHalf, AF), bodyBack = [];
-    for (var i = 0; i < body.length; i++) bodyBack.push(move(body[i], DX));
-    var front = draw(L0, body, true, { fill: C.body, name: "Ön gövde" });
-    draw(L0, bodyBack, true, { fill: C.body, name: "Arka gövde" });
-
-    draw(Ly, frontInside, true, { fill: C.inside, name: "Ön – arka yaka içi" });
-    draw(Ly, frontBand, true, { fill: C.collar, name: "Ön yaka ribanası" });
-    draw(Ly, backBand, true, { fill: C.collar, name: "Arka yaka ribanası" });
-
-    var sp = sleevePiping();
-    var pipes = [[sp, "sol kol biyesi"], [[mir(sp[1], AF), mir(sp[0], AF)], "sağ kol biyesi"]];
+    draw(L0, BODY, AF, { fill: C.body, name: "Ön gövde" });
+    draw(L0, BODY, AB, { fill: C.body, name: "Arka gövde" });
+    draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
+    draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
+    draw(Ly, backBand, AB, { fill: C.collar, name: "Arka yaka ribanası" });
+    draw(Lp, frontPipe, AF, { fill: C.piping, name: "Ön yaka biyesi" });
+    draw(Lp, backPipe, AB, { fill: C.piping, name: "Arka yaka biyesi" });
+    var axes = [[AF, "Ön"], [AB, "Arka"]];
     for (var i = 0; i < 2; i++) {
-        draw(Lp, pipes[i][0], false, { stroke: C.piping, w: 1, name: "Ön " + pipes[i][1] });
-        draw(Lp, [move(pipes[i][0][0], DX), move(pipes[i][0][1], DX)], false, { stroke: C.piping, w: 1, name: "Arka " + pipes[i][1] });
+        draw(Lp, sleevePipe, axes[i][0], { fill: C.piping, name: axes[i][1] + " sol kol biyesi" });
+        draw(Lp, sleevePipeR, axes[i][0], { fill: C.piping, name: axes[i][1] + " sağ kol biyesi" });
     }
-    draw(Lp, outerCurve, false, { stroke: C.piping, w: 1, name: "Ön yaka biyesi" });
-    draw(Lp, backBottom, false, { stroke: C.piping, w: 1, name: "Arka yaka biyesi" });
 
-    // symmetry check over every path of both jerseys: each anchor and handle has a mirror partner about its axis
-    var worst = 0, all = [];
+    // ---- checks ----
+    function deg(r) { return (r * 180 / Math.PI).toFixed(4); }
+    function angBetween(u, v) { u = unit(u); v = unit(v); return Math.acos(Math.max(-1, Math.min(1, dot(u, v)))); }
+    var s1 = bodyHalf[2], e1 = bodyHalf[bodyHalf.length - 6];   // ends of the shoulder round
+    LOG.push("omuz yuvarlagi teget hatasi: omuz tarafi " + deg(angBetween(sub(s1.o, s1.p), SD)) + ", kol tarafi " +
+        deg(angBetween(sub(e1.p, e1.i), mul(UD, -1))) + " derece (yay ucu sapmasi " + Math.sqrt(dot(sub(e1.p, E1), sub(e1.p, E1))).toFixed(5) + " pt)");
+    LOG.push("kol ucu - kol kenari acisi: " + deg(angBetween(sub(CUFF_I, CUFF_O), UD)) + " derece; kol kalinligi her yerde " + SLEEVE_W + " pt");
+    LOG.push("yaka ribanasi kalinligi: on " + (FO - FN.R).toFixed(4) + " pt, arka " + (BO - BN.R).toFixed(4) + " pt (es merkezli yaylar)");
+    // nothing of collar/piping above the shoulder lines: largest height of any of their anchors above the line
+    var up = [SD[1], -SD[0]]; if (up[1] < 0) up = mul(up, -1);
+    var worstUp = -1e9, all = [];
     for (var i = 0; i < doc.pathItems.length; i++) {
-        var pp = doc.pathItems[i].pathPoints;
-        for (var k = 0; k < pp.length; k++) all.push(pp[k].anchor, pp[k].leftDirection, pp[k].rightDirection);
+        var it = doc.pathItems[i], pp = it.pathPoints, ax = pp[0].anchor[0] < (AF + AB) / 2 ? AF : AB;
+        for (var k = 0; k < pp.length; k++) {
+            all.push(pp[k].anchor, pp[k].leftDirection, pp[k].rightDirection);
+            if (it.layer.name == "Gövde") continue;
+            var q = [-Math.abs(pp[k].anchor[0] - ax), pp[k].anchor[1]];
+            if (-q[0] >= HW - 1e-6) worstUp = Math.max(worstUp, dot(sub(q, HPS), up));
+        }
     }
+    LOG.push("yaka/biye noktalarinin omuz cizgisi ustundeki en buyuk yuksekligi: " + worstUp.toFixed(5) + " pt (<= 0 olmali)");
+    var worst = 0;  // symmetry: every anchor and handle has a mirror partner about its axis
     for (var i = 0; i < all.length; i++) {
         var a = all[i], ax = a[0] < (AF + AB) / 2 ? AF : AB, best = 1e9;
         for (var j = 0; j < all.length; j++) { var b = all[j]; best = Math.min(best, Math.abs(2 * ax - a[0] - b[0]) + Math.abs(a[1] - b[1])); }
         worst = Math.max(worst, best);
     }
-    // tangency check at both ends of the shoulder round (angle between handle and the adjoining straight line)
-    function ang(u, v) { u = unit(u); v = unit(v); return Math.acos(Math.min(1, u[0] * v[0] + u[1] * v[1])) * 180 / Math.PI; }
-    LOG.push("omuz yuvarlagi teget hatasi: omuz tarafi " + ang([S1H[0] - S1[0], S1H[1] - S1[1]], [S1[0] - HPS[0], S1[1] - HPS[1]]).toFixed(4) +
-        " derece, kol tarafi " + ang([E1[0] - E1H[0], E1[1] - E1H[1]], [CUFF_O[0] - E1[0], CUFF_O[1] - E1[1]]).toFixed(4) + " derece");
-    LOG.push("kol kalinligi (kol ucu ile koltuk alti arasi, dik): " + SLEEVE_W.toFixed(2) + " pt; kenarlar paralel: " +
-        ang([E1[0] - CUFF_O[0], E1[1] - CUFF_O[1]], [ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]]).toFixed(4) + " derece fark");
     LOG.push("simetri sapmasi, tum yollar (pt): " + worst.toFixed(4) + " (" + doc.pathItems.length + " yol, " + all.length + " nokta)");
 
-    // centre the front/back pair on the artboard (2024 layout was 104 pt left / 48 pt right, 90 top / 115 bottom)
+    // centre the front/back pair on the artboard
     var b = null;
     for (var i = 0; i < doc.pageItems.length; i++) {
         var g = doc.pageItems[i].visibleBounds;
         if (!b) b = g.slice(); else { b[0] = Math.min(b[0], g[0]); b[1] = Math.max(b[1], g[1]); b[2] = Math.max(b[2], g[2]); b[3] = Math.min(b[3], g[3]); }
     }
-    var ab = doc.artboards[0].artboardRect;
-    var tx = (ab[0] + ab[2]) / 2 - (b[0] + b[2]) / 2, ty = (ab[1] + ab[3]) / 2 - (b[1] + b[3]) / 2;
+    var abr = doc.artboards[0].artboardRect;
+    var tx = (abr[0] + abr[2]) / 2 - (b[0] + b[2]) / 2, ty = (abr[1] + abr[3]) / 2 - (b[1] + b[3]) / 2;
     for (var i = 0; i < doc.pageItems.length; i++) doc.pageItems[i].translate(tx, ty);
-    LOG.push("ortalama: " + tx.toFixed(2) + " / " + ty.toFixed(2) + " pt; yeni eksenler on " + (AF + tx).toFixed(2) + ", arka " + (AB + tx).toFixed(2) +
-        "; bosluk sol " + (b[0] + tx - ab[0]).toFixed(2) + " sag " + (ab[2] - b[2] - tx).toFixed(2) + " ust " + (ab[1] - b[1] - ty).toFixed(2) + " alt " + (b[3] + ty - ab[3]).toFixed(2));
+    LOG.push("ortalama: " + tx.toFixed(2) + " / " + ty.toFixed(2) + " pt; eksenler on " + (AF + tx).toFixed(2) + ", arka " + (AB + tx).toFixed(2) +
+        "; bosluk sol " + (b[0] + tx - abr[0]).toFixed(2) + " sag " + (abr[2] - b[2] - tx).toFixed(2) + " ust " + (abr[1] - b[1] - ty).toFixed(2) + " alt " + (b[3] + ty - abr[3]).toFixed(2));
 
     var o = new IllustratorSaveOptions(); o.pdfCompatible = true;
     doc.saveAs(new File(OUT + ".ai"), o);
