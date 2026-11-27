@@ -4,7 +4,7 @@
 //  - body: mirrored about the axis; straight shoulder + circular round tangent to the straight sleeve edge;
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
-//  - collar rib and cuff bands logo navy; cyan 1 pt piping on their edges, ending exactly on the shoulder line / sleeve edges
+//  - collar rib and cuff bands logo navy; logo light blue 1 pt piping on their edges, ending exactly on the shoulder line / sleeve edges
 //  - front square pattern (user 2026-11-27/28, from the 2024 forma): 6 per row, 4 rows, whole squares at the side seams
 //    and in the bottom row, cut parallel to the shoulder line and to the collar, light blue -> navy -> smoky navy (see below)
 // Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
@@ -16,7 +16,7 @@ var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
 // body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
-var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0) };
+var C = { body: cmyk(84, 74, 50, 60) };
 
 // ---- vector helpers ----
 function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -153,7 +153,7 @@ function ringStrip(c, R) {                        // arc strip between R -+ PIPE
     return bottomArcBack(bottomArc(new PB(a), c, R - PIPE / 2, a, mxp(a)).line(mxp(b)), c, R + PIPE / 2, mxp(b), b).close();
 }
 var frontPipe = ringStrip(FN.c, FO), backPipe = ringStrip(BN.c, BO);
-// cuff band (user 2026-11-28, option 2): logo navy, as wide as the collar rib (T), with the cyan piping centred on its
+// cuff band (user 2026-11-28, option 2): logo navy, as wide as the collar rib (T), with the light blue piping centred on its
 // upper edge - the same make-up as the collar (the 1 pt navy line alone did not show on the smoky navy body)
 var sleeveBand = [N(CUFF_O), N(CUFF_I), N(add(CUFF_I, mul(UD, T))), N(add(CUFF_O, mul(UD, T)))];
 var sleeveBandR = []; for (var i = sleeveBand.length - 1; i >= 0; i--) sleeveBandR.push(mirNode(sleeveBand[i]));
@@ -266,14 +266,13 @@ try {
     for (var i = doc.gradients.length - 1; i >= 0; i--) { try { doc.gradients[i].remove(); } catch (e) {} }
     for (var i = doc.symbols.length - 1; i >= 0; i--) { try { doc.symbols[i].remove(); } catch (e) {} }
     for (var i = doc.graphicStyles.length - 1; i > 0; i--) { try { doc.graphicStyles[i].remove(); } catch (e) {} }
-    // one named global process swatch per colour; every fill uses them (the 2024 file had two nearly equal cyans,
-    // 65/11/11/0 for the collar inside and 66/10/11/0 for the piping: now one; collar piping later removed)
+    // one named global process swatch per colour; every fill uses them. Collar inside and piping use the logo light
+    // blue (user 2026-11-28: no separate cyan; the 2024 cyans 65/11/11/0 and 66/10/11/0 are gone)
     function swatch(name, c) {
         var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = c;
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
     C.body = swatch("ALFA Füme Lacivert", C.body);
-    C.inside = swatch("ALFA Forma Camgöbeği", C.inside);
     LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
     LOGO.light = swatch("ALFA Açık Mavi", LOGO.light);
     var L0 = doc.layers[0]; L0.name = "Gövde";
@@ -287,12 +286,13 @@ try {
     var gr = doc.gradients.add(); gr.name = "ALFA Forma Desen Geçişi"; gr.type = GradientType.LINEAR;
     // Illustrator spreads a gradient over the whole height of the squares (PAT_BOTTOM -> SQ_TOP) and ignores attempts
     // to shorten or move it, so the stops carry the span: body smoky navy at the bottom of the bottom row, logo navy
-    // in the middle, full logo light blue at the top of the rows (CUT_TOP); square tops above it stay light blue
-    // (user 2026-11-28: "üst açık mavi, ortalara doğru lacivert, en alt füme lacivert")
+    // low (30 % up), full logo light blue at the top of the rows (CUT_TOP); square tops above it stay light blue.
+    // User 2026-11-28: fade into the body wanted; option 2 "geç kaybolma": the top three rows stay blue, only the bottom
+    // row fades into the body (navy at 50 % made the lower two rows vanish)
     var R1 = Math.min(100, (CUT_TOP - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
     gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].midPoint = 50; gr.gradientStops[0].color = C.body;
     gr.gradientStops[1].rampPoint = R1; gr.gradientStops[1].midPoint = 50; gr.gradientStops[1].color = LOGO.light;
-    var gm = gr.gradientStops.add(); gm.rampPoint = R1 / 2; gm.midPoint = 50; gm.color = LOGO.navy;
+    var gm = gr.gradientStops.add(); gm.rampPoint = R1 * 0.3; gm.midPoint = 50; gm.color = LOGO.navy;
     var pg = Ld.groupItems.add(); pg.name = "Ön kare deseni";
     var cp = pg.compoundPathItems.add(); cp.name = "Kareler";
     for (var i = 0; i < squares.length; i++) {
@@ -308,19 +308,19 @@ try {
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
-        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi yakaya paralel, " + BAR.toFixed(3) + " pt bosluklu");
-    draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
+        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 * 0.3).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi yakaya paralel, " + BAR.toFixed(3) + " pt bosluklu");
+    draw(Ly, frontInside, AF, { fill: LOGO.light, name: "Ön – arka yaka içi" });
     // collar rib: solid logo navy (user 2026-11-28 chose this over light blue -> navy -> body gradients)
     draw(Ly, frontBand, AF, { fill: LOGO.navy, name: "Ön yaka ribanası" });
     draw(Ly, backBand, AB, { fill: LOGO.navy, name: "Arka yaka ribanası" });
-    draw(Lp, frontPipe, AF, { fill: C.inside, name: "Ön yaka biyesi" });
-    draw(Lp, backPipe, AB, { fill: C.inside, name: "Arka yaka biyesi" });
+    draw(Lp, frontPipe, AF, { fill: LOGO.light, name: "Ön yaka biyesi" });
+    draw(Lp, backPipe, AB, { fill: LOGO.light, name: "Arka yaka biyesi" });
     var axes = [[AF, "Ön"], [AB, "Arka"]];
     for (var i = 0; i < 2; i++) {
         draw(Ly, sleeveBand, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sol kol bandı" });
         draw(Ly, sleeveBandR, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sağ kol bandı" });
-        draw(Lp, sleevePipe, axes[i][0], { fill: C.inside, name: axes[i][1] + " sol kol biyesi" });
-        draw(Lp, sleevePipeR, axes[i][0], { fill: C.inside, name: axes[i][1] + " sağ kol biyesi" });
+        draw(Lp, sleevePipe, axes[i][0], { fill: LOGO.light, name: axes[i][1] + " sol kol biyesi" });
+        draw(Lp, sleevePipeR, axes[i][0], { fill: LOGO.light, name: axes[i][1] + " sağ kol biyesi" });
     }
 
     // ---- checks ----
@@ -375,5 +375,9 @@ try {
     doc.close(SaveOptions.DONOTSAVECHANGES);
     scan(app.open(new File(OUT + ".ai")));
     LOG.push("OK");
-} catch (e) { LOG.push("HATA: " + e.message + " (satir " + e.line + ")"); }
+} catch (e) {
+    LOG.push("HATA: " + e.message + " (satir " + e.line + ")");
+    // a failed run must not leave its unsaved document open (open leftovers piled up and Illustrator began to fail)
+    try { if (doc && doc.artboards[0].name == "ALFA Forma Şablonu") doc.close(SaveOptions.DONOTSAVECHANGES); } catch (e2) {}
+}
 var fo = new File(Folder.temp + "/sablon_log.txt"); fo.encoding = "UTF-8"; fo.open("w"); fo.write(LOG.join("\n")); fo.close();
