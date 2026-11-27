@@ -16,7 +16,7 @@ var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
 // body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
-var C = { body: cmyk(84, 74, 50, 60), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
+var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
 
 // ---- vector helpers ----
 function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -266,7 +266,6 @@ try {
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
     C.body = swatch("ALFA Füme Lacivert", C.body);
-    C.collar = swatch("ALFA Forma Yaka", C.collar);
     C.inside = swatch("ALFA Forma Camgöbeği", C.inside); C.piping = C.inside;
     LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
     LOGO.light = swatch("ALFA Açık Mavi", LOGO.light);
@@ -304,14 +303,24 @@ try {
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
         " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
-    draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
-    draw(Ly, backBand, AB, { fill: C.collar, name: "Arka yaka ribanası" });
+    // collar rib (user 2026-11-28): logo light blue at the bottom -> logo navy -> body smoky navy at the top; each band
+    // gets the gradient over its own height (default left -> right, turned upright like the squares)
+    var yg = doc.gradients.add(); yg.name = "ALFA Forma Yaka Geçişi"; yg.type = GradientType.LINEAR;
+    yg.gradientStops[0].rampPoint = 0; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = LOGO.light;
+    yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = C.body;
+    var ym = yg.gradientStops.add(); ym.rampPoint = 50; ym.midPoint = 50; ym.color = LOGO.navy;
+    var bands = [[frontBand, AF, "Ön yaka ribanası"], [backBand, AB, "Arka yaka ribanası"]];
+    for (var i = 0; i < 2; i++) {
+        var yc = new GradientColor(); yc.gradient = yg;
+        draw(Ly, bands[i][0], bands[i][1], { fill: yc, name: bands[i][2] })
+            .rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom -> top
+    }
     draw(Lp, frontPipe, AF, { fill: C.piping, name: "Ön yaka biyesi" });
     draw(Lp, backPipe, AB, { fill: C.piping, name: "Arka yaka biyesi" });
     var axes = [[AF, "Ön"], [AB, "Arka"]];
     for (var i = 0; i < 2; i++) {
-        draw(Lp, sleevePipe, axes[i][0], { fill: C.piping, name: axes[i][1] + " sol kol biyesi" });
-        draw(Lp, sleevePipeR, axes[i][0], { fill: C.piping, name: axes[i][1] + " sağ kol biyesi" });
+        draw(Lp, sleevePipe, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sol kol biyesi" });   // user: logo navy
+        draw(Lp, sleevePipeR, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sağ kol biyesi" });
     }
 
     // ---- checks ----
