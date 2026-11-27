@@ -2,7 +2,7 @@
 // to the Turkish Flag Regulation proportions. Run through Illustrator COM; set before #include / at top:
 //   SRC  - copy of the 2024 jersey .ai (the original is never opened for writing)
 //   OUT  - output .ai path (a PDF is saved next to it)
-//   EMB  - back emblem variant folder: "Koyu zemin" or "Tek renk beyaz"
+//   EMB  - back emblem variant folder: "Koyu zemin" (chosen, 2026-11-27) or "Tek renk beyaz"
 var VER = "v11.1";
 var FAM = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/" + VER + " surum ailesi/";
 var AX_F = 265.8, AX_B = 632.2;   // measured body axes (front / back) of the 2024 jersey silhouette
