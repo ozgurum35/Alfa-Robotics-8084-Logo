@@ -5,6 +5,7 @@
 //   EMB  - back emblem variant folder: "Koyu zemin" (chosen, 2026-11-27) or "Tek renk beyaz"
 var VER = "v11.1";
 var FAM = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/" + VER + " surum ailesi/";
+var LOGOS = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";  // per-company logo folders (local only)
 var AX_F = 265.8, AX_B = 632.2;   // measured body axes (front / back) of the 2024 jersey silhouette
 var LOG = [];
 
@@ -49,6 +50,40 @@ function importLogo(pdf, dest) {
     unclip(grp);
     var out = grp.duplicate(dest, ElementPlacement.PLACEATEND);
     src.close(SaveOptions.DONOTSAVECHANGES);
+    return out;
+}
+// --- vector SVG logo with its RGB colours replaced by the owner's CMYK values (map: hex -> [c, m, y, k]) ---
+function hex(c) {
+    if (c.typename != "RGBColor") return "";
+    var h = function (v) { v = Math.round(v).toString(16); return v.length < 2 ? "0" + v : v; };
+    return h(c.red) + h(c.green) + h(c.blue);
+}
+function importSvg(svg, dest, map) {
+    var src = app.open(new File(svg));
+    for (var i = 0; i < src.pathItems.length; i++) { var p = src.pathItems[i]; if (p.filled) p.name = "rgb_" + hex(p.fillColor); }
+    var L = src.layers[0], grp = L.groupItems.add();
+    for (var l = src.layers.length - 1; l >= 0; l--)
+        for (var i = src.layers[l].pageItems.length - 1; i >= 0; i--) { var it = src.layers[l].pageItems[i]; if (it != grp && it.parent == src.layers[l]) it.move(grp, ElementPlacement.PLACEATBEGINNING); }
+    var out = grp.duplicate(dest, ElementPlacement.PLACEATEND);
+    src.close(SaveOptions.DONOTSAVECHANGES);
+    var miss = [], paths = [];
+    var walk = function (g) {  // group collections list only direct children
+        for (var i = 0; i < g.pageItems.length; i++) {
+            var it = g.pageItems[i];
+            if (it.parent != g) continue;
+            if (it.typename == "PathItem") paths.push(it);
+            else if (it.typename == "CompoundPathItem") for (var k = 0; k < it.pathItems.length; k++) paths.push(it.pathItems[k]);
+            else if (it.typename == "GroupItem") walk(it);
+        }
+    };
+    walk(out);
+    for (var i = 0; i < paths.length; i++) {
+        var p = paths[i], v = map[p.name.replace("rgb_", "")];
+        if (!v) { if (p.filled) miss.push(p.name); continue; }
+        var c = new CMYKColor(); c.cyan = v[0]; c.magenta = v[1]; c.yellow = v[2]; c.black = v[3];
+        p.fillColor = c; p.name = "";
+    }
+    if (miss.length) throw new Error("renk eşlenmedi: " + miss.join(", "));
     return out;
 }
 function fit(it, w, h, cx, cy) {  // uniform scale to width w (or height h) and centre on (cx, cy)
@@ -121,7 +156,8 @@ function main() {
         [[646, -279, 701, -297], "GroupItem", "sponsor Dow"], [[574, -305, 612, -325], "CompoundPathItem", "sponsor 3M"],
         [[650, -306, 698, -324], "GroupItem", "sponsor Ford"], [[565, -338, 621, -361], "GroupItem", "sponsor HKN"],
         [[653, -338, 694, -361], "GroupItem", "sponsor YouTube"], [[569, -370, 617, -396], "GroupItem", "sponsor HLS Filo"],
-        [[660, -369, 687, -396], "GroupItem", "sponsor Plascam"]];
+        [[660, -369, 687, -396], "GroupItem", "sponsor Plascam"],
+        [[372, -172, 415, -212], "RasterItem", "eski FYF logosu (raster)"]];
     var items = [];
     for (var i = 0; i < del.length; i++) items.push(findOne(L, del[i][0], del[i][1]));
     for (var i = 0; i < items.length; i++) { items[i].remove(); LOG.push("silindi: " + del[i][2]); }
@@ -158,6 +194,15 @@ function main() {
     fit(em, 0, 97, AX_B, -191.5);
     LOG.push("yazı logo " + bnd(wm).join(", ") + " | amblem " + bnd(em).join(", "));
 
+    // 4b. right sleeve: Fikret Yüksel Eğitim Vakfı, vertical, "coloured icon, white text" (their guide: dark backgrounds),
+    //     guide CMYK values; mirror of the FIRST logo on the left sleeve (centre 135 / -188 pt), 44 pt high
+    var KL = doc.layers.add(); KL.name = "Kurum logoları";
+    var fy = importSvg(LOGOS + "Fikret Yuksel Egitim Vakfi/Fikret Yüksel Eğitim Vakfı/SVG/Dikey/EV D Renk Simge Beyaz Metin.svg", KL,
+        { "febe40": [0, 27, 85, 0], "622b7f": [75, 100, 13, 3], "384a9f": [91, 82, 1, 0], "ffffff": [0, 0, 0, 0] });
+    fy.name = "Fikret Yüksel Eğitim Vakfı - Dikey, Renkli simge beyaz metin";
+    fit(fy, 0, 44, 2 * AX_F - 135, -188);
+    LOG.push("FYEV " + bnd(fy).join(", "));
+
     // 5. Turkish flag, G 30 pt (45 x 30 pt), centred where the circular flag was
     var FL = doc.layers.add(); FL.name = "Türk Bayrağı";
     // #E30A17 converted by Illustrator to the document CMYK profile (0.4/99/95.6/0.2), rounded
@@ -169,11 +214,25 @@ function main() {
     for (var i = 0; i < f.length; i++) f[i].move(fg, ElementPlacement.PLACEATBEGINNING);  // red field at the back
     var c = sw.color; LOG.push("bayrak kırmızısı CMYK " + [c.cyan, c.magenta, c.yellow, c.black].join("/") + " | bayrak " + bnd(fg).join(", "));
 
+    // all vector: no raster / placed images, no live text
+    LOG.push("vektör denetimi: raster " + doc.rasterItems.length + ", bağlı/yerleşik görsel " + doc.placedItems.length +
+        ", canlı yazı " + doc.textFrames.length + ", eklenti nesnesi " + doc.pluginItems.length + ", gradyan ağı " + doc.meshItems.length);
     var o = new IllustratorSaveOptions(); o.pdfCompatible = true; o.embedICCProfile = true;
     doc.saveAs(new File(OUT), o);
+    var s = new ExportOptionsSVG();
+    s.embedRasterImages = true; s.fontType = SVGFontType.OUTLINEFONT; s.coordinatePrecision = 3;
+    s.cssProperties = SVGCSSPropertyLocation.PRESENTATIONATTRIBUTES; s.documentEncoding = SVGDocumentEncoding.UTF8;
+    var sf = new File(OUT.replace(/\.ai$/, ".svg"));
+    doc.exportFile(sf, ExportType.SVG, s);
+    // real size (A4 landscape) and a title; Illustrator writes only a pt viewBox
+    sf.encoding = "UTF-8"; sf.open("r"); var txt = sf.read(); sf.close();
+    txt = txt.replace('x="0px" y="0px"', 'width="297mm" height="210mm" x="0px" y="0px"')
+             .replace(/(<svg[^>]*>)/, "$1\n<title>ALFA Robotics 8084 - Forma " + VER + "</title>");
+    sf.open("w"); sf.write(txt); sf.close();
     var po = new PDFSaveOptions(); po.compatibility = PDFCompatibility.ACROBAT7; po.preserveEditability = false;
     doc.saveAs(new File(OUT.replace(/\.ai$/, ".pdf")), po);
     doc.close(SaveOptions.DONOTSAVECHANGES);
 }
+app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try { main(); LOG.push("OK"); } catch (e) { LOG.push("HATA: " + e.message + " (satır " + e.line + ")"); }
 var fo = new File(Folder.temp + "/forma_log.txt"); fo.encoding = "UTF-8"; fo.open("w"); fo.write(LOG.join("\n")); fo.close();
