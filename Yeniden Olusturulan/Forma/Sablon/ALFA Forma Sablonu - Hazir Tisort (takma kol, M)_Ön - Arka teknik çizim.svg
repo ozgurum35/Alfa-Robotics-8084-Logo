@@ -17,16 +17,16 @@
 	<path id="İç__x28_arka_yaka_içi_x29_" fill="#929292" d="M1393.802,400.435c70.866,0,141.732,0,201.26-48.189
 		c0,113.386-90.709,181.417-201.26,181.417c-110.551,0-201.26-68.031-201.26-181.417
 		C1252.07,400.435,1322.936,400.435,1393.802,400.435z"/>
-	<path id="Gövde_00000029009806073407298060000000430249018834879115_" fill="#F8F8F8" d="M4228.448,335.238
+	<path id="Gövde_00000150802749108043925920000004164299717561258638_" fill="#F8F8F8" d="M4228.448,335.238
 		c85.039,0,170.079,0,255.118,0l396.85,127.559l513.812,239.595l-203.655,436.74l-225.118-81.059V2362.01
 		c-255.118,11.339-510.236,14.173-737.008,14.173c-226.772,0-481.89-2.835-737.008-14.173V1058.073l-225.117,81.059l-203.656-436.74
 		l513.812-239.595l396.851-127.559C4058.369,335.238,4143.409,335.238,4228.448,335.238z"/>
-	<path id="Sağ_kol_00000080887160390817754080000000868059587174769044_" fill="#F8F8F8" d="M4880.417,462.797l513.812,239.595
+	<path id="Sağ_kol_00000032615717778808084100000012982085766842578596_" fill="#F8F8F8" d="M4880.417,462.797l513.812,239.595
 		l-203.655,436.74c0,0-298.818-208.619-225.118-81.059C4965.456,1058.073,4863.409,647.049,4880.417,462.797z"/>
-	<path id="Sol_kol_00000129900882843654139910000017629056916647218835_" fill="#F8F8F8" d="M3491.44,1058.073
+	<path id="Sol_kol_00000103239954153559769060000006592589411992401574_" fill="#F8F8F8" d="M3491.44,1058.073
 		c73.701-127.559-225.117,81.059-225.117,81.059l-203.656-436.74l513.812-239.595
 		C3593.488,647.049,3491.44,1058.073,3491.44,1058.073z"/>
-	<path id="Yaka_ribanası_00000108280398073065354190000010362871909686984352_" fill="#D0D0D0" d="M4228.448,335.238
+	<path id="Yaka_ribanası_00000166649750044481869880000017594572964784695977_" fill="#D0D0D0" d="M4228.448,335.238
 		c85.039,0,184.252,0,255.118,0c-45.354,56.693-170.079,56.693-255.118,56.693c-85.04,0-209.764,0-255.118-56.693
 		C4044.196,335.238,4143.409,335.238,4228.448,335.238z"/>
 </g>
@@ -51,12 +51,12 @@
 		M4228.448,335.238c85.039,0,184.252,0,255.118,0c-45.354,56.693-170.079,56.693-255.118,56.693c-85.04,0-209.764,0-255.118-56.693
 		C4044.196,335.238,4143.409,335.238,4228.448,335.238z"/>
 	
-		<path id="Dış_hat_00000144321504188536575500000013646423142864242306_" fill="none" stroke="#3C3C3B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		<path id="Dış_hat_00000084504376042230502000000006743435933020443785_" fill="none" stroke="#3C3C3B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
 		M4228.448,335.238c85.039,0,170.079,0,255.118,0l396.85,127.559l513.812,239.595l-203.655,436.74l-225.118-81.059V2362.01
 		c-255.118,11.339-510.236,14.173-737.008,14.173c-226.772,0-481.89-2.835-737.008-14.173V1058.073l-225.117,81.059l-203.656-436.74
 		l513.812-239.595l396.851-127.559C4058.369,335.238,4143.409,335.238,4228.448,335.238z"/>
 	
-		<path id="Kol_takma_dikişi_00000121265502544050658590000012934543289401052806_" fill="none" stroke="#3C3C3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
+		<path id="Kol_takma_dikişi_00000021120787793666133200000009380036697615266731_" fill="none" stroke="#3C3C3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
 		M4880.417,462.797c-17.008,184.252,11.339,467.717,85.04,595.276"/>
 	<path fill="none" stroke="#3C3C3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="
 		M3491.44,1058.073c73.701-127.559,102.047-411.024,85.039-595.276"/>
@@ -79,7 +79,7 @@
 	
 		<line fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" x1="279.403" y1="678.432" x2="485.238" y2="1119.846"/>
 	
-		<path id="Yaka_dikişi_00000123435040600922148130000006816169227887680643_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
+		<path id="Yaka_dikişi_00000085236990345560671680000004411856120363910297_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
 		M4492.07,347.994c-48.189,58.11-178.583,58.11-263.622,58.11c-85.04,0-215.433,0-263.622-58.11"/>
 	
 		<path fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
@@ -88,10 +88,10 @@
 		<path fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
 		M3474.603,1055.668c73.701-127.559,102.047-411.024,85.039-595.276"/>
 	
-		<path id="Etek_dikişi_00000010287838837642699180000005772465454570486692_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
+		<path id="Etek_dikişi_00000144312654213188391890000006010566381988547228_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" d="
 		M4965.456,2291.144c-255.118,11.338-510.236,14.173-737.008,14.173c-226.772,0-481.89-2.835-737.008-14.173"/>
 	
-		<line id="Kol_ağzı_dikişi_00000083085185521677843310000005204185887772819110_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" x1="5342.848" y1="678.432" x2="5137.013" y2="1119.846"/>
+		<line id="Kol_ağzı_dikişi_00000021839605250687555180000002086377501247290535_" fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" x1="5342.848" y1="678.432" x2="5137.013" y2="1119.846"/>
 	
 		<line fill="none" stroke="#7C7C7B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="6,4" x1="3114.049" y1="678.432" x2="3319.883" y2="1119.846"/>
 </g>

@@ -75,7 +75,7 @@ function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; 
 var C = {
     body: cmyk(0, 0, 0, 4), panel: cmyk(0, 0, 0, 12), collar: cmyk(0, 0, 0, 25), inside: cmyk(0, 0, 0, 55),
     line: cmyk(0, 0, 0, 90), stitch: cmyk(0, 0, 0, 65), guide: cmyk(100, 0, 0, 0), dim: cmyk(0, 100, 0, 0),
-    cut: cmyk(0, 0, 0, 100), bleed: cmyk(40, 0, 0, 0), white: cmyk(0, 0, 0, 0)
+    cut: cmyk(0, 0, 0, 100), bleed: cmyk(22, 0, 0, 0), bleedLine: cmyk(70, 0, 0, 0), white: cmyk(0, 0, 0, 0)
 };
 function draw(parent, nodes, closed, style) {
     var p = parent.pathItems.add();
@@ -139,6 +139,9 @@ var G = {};
     // raglan neck points (front / back) and seams to the armpit
     G.tF = 0.3; G.tB = 0.28;
     G.RF = bez(G.FN, G.tF); G.RB = bez(G.BN, G.tB);
+    // raglan seam R -> armpit as a cubic: straight upper part, scooped armhole at the bottom
+    G.rag = function (R) { return [R, add(R, mul(sub(G.UA, R), 0.5)), add(G.UA, [-3.2, -0.8]), G.UA]; };
+    G.PF = G.rag(G.RF); G.PB = G.rag(G.RB);
 })();
 
 // outline (silhouette) of one view; top = collar top edge
@@ -152,7 +155,8 @@ function sleevePanel(front, raglan) {  // right sleeve area (as drawn); mirrored
     var nodes;
     if (raglan) {
         var P = front ? G.FN : G.BN, t = front ? G.tF : G.tB, s = split(P, t)[0];  // HPS -> R
-        nodes = [N(s[3], null, s[2]), N(s[0], s[1]), N(G.SP), N(G.ST), N(G.SB), N(G.UA)];
+        var Q = front ? G.PF : G.PB;
+        nodes = [N(s[3], Q[1], s[2]), N(s[0], s[1]), N(G.SP), N(G.ST), N(G.SB), N(G.UA, null, Q[2])];
     } else {
         nodes = [N(G.SP), N(G.ST), N(G.SB), N(G.UA, [23.4, 21]), ];
         nodes[0].i = [22.4, 11];
@@ -160,7 +164,7 @@ function sleevePanel(front, raglan) {  // right sleeve area (as drawn); mirrored
     return nodes;
 }
 function seam(front, raglan) {  // right seam line nodes (neck/shoulder -> armpit)
-    if (raglan) return [N(front ? G.RF : G.RB), N(G.UA)];
+    if (raglan) { var Q = front ? G.PF : G.PB; return [N(Q[0], null, Q[1]), N(Q[3], Q[2])]; }
     return [N(G.SP, null, [22.4, 11]), N(G.UA, [23.4, 21])];
 }
 function offsetSeam(nodes, d) {  // shift a seam towards the body (left) by d cm
@@ -313,9 +317,9 @@ function offsetOf(item, cm) {  // Illustrator Offset Path (live effect, expanded
 }
 function piece(Lp, Lb, nodes, label, count, grain) {
     var net = draw(Lp, nodes, true, { stroke: C.cut, w: 1.5, dash: [8, 5], name: label + " – dikiş çizgisi" });
-    var cut = offsetOf(net, 1); styleIt(cut, { stroke: C.cut, w: 2.5, name: label + " – kesim çizgisi (+1 cm dikiş payı)" });
+    var cut = offsetOf(net, 1); cut.zOrder(ZOrderMethod.SENDTOBACK); styleIt(cut, { fill: C.white, stroke: C.cut, w: 2.5, name: label + " – kesim çizgisi (+1 cm dikiş payı)" });
     var bl = offsetOf(net, 2.5); bl.move(Lb, ElementPlacement.PLACEATEND);
-    styleIt(bl, { fill: C.bleed, stroke: C.bleed, w: 1, name: label + " – baskı taşması (+1,5 cm)" });
+    styleIt(bl, { fill: C.bleed, stroke: C.bleedLine, w: 1, name: label + " – baskı taşması (+1,5 cm)" });
     var g = net.geometricBounds, cx = (g[0] + g[2]) / 2 / CM - OX / CM, cy = (OY - (g[1] + g[3]) / 2) / CM;
     text(Lp, label + "\n" + count, [cx, cy - 2], 40, C.cut);
     if (grain) {  // grain line (düz boy) arrow
@@ -330,15 +334,26 @@ function pattern(b1) {
     var top = (b1[3] / CM) * -1 + 30;  // cm below the first artboard
     // front piece: CF neck -> R -> armpit -> side -> hem
     var fr = split(G.FN, G.tF)[1];  // R -> CF
-    var front = symClosed([N([0, M.FND], null, fr[2]), N(G.RF, fr[1]), N(G.UA), N([M.UX, M.LEN - 0.5], null, [17, M.LEN - 0.1]), N([0, M.LEN], [8, M.LEN])]);
+    var front = symClosed([N([0, M.FND], null, fr[2]), N(G.RF, fr[1], G.PF[1]), N(G.UA, G.PF[2]), N([M.UX, M.LEN - 0.5], null, [17, M.LEN - 0.1]), N([0, M.LEN], [8, M.LEN])]);
     var br = split(G.BN, G.tB)[1];
-    var back = symClosed([N([0, M.BND], null, br[2]), N(G.RB, br[1]), N(G.UA), N([M.UX, M.LEN - 0.5], null, [17, M.LEN - 0.1]), N([0, M.LEN], [8, M.LEN])]);
+    var back = symClosed([N([0, M.BND], null, br[2]), N(G.RB, br[1], G.PB[1]), N(G.UA, G.PB[2]), N([M.UX, M.LEN - 0.5], null, [17, M.LEN - 0.1]), N([0, M.LEN], [8, M.LEN])]);
     // raglan sleeve: neck edge = front + back neck parts, raglan seams equal to the body seams
     var a = arcLen(G.FN, 0, G.tF), bb = arcLen(G.BN, 0, G.tB);
-    var Lf = len(sub(G.UA, G.RF)), Lbk = len(sub(G.UA, G.RB)), w = M.BICEP;
-    var Uf = [-w, Math.sqrt(Lf * Lf - (w - a) * (w - a))], Ub = [w, Math.sqrt(Lbk * Lbk - (w - bb) * (w - bb))];
+    var Lf = arcLen(G.PF, 0, 1), Lbk = arcLen(G.PB, 0, 1), w = M.BICEP;
+    // sleeve raglan seam: neck point -> underarm point, mirror of the body armhole scoop; underarm height solved so lengths match
+    function sSeam(n0, sx, L) {
+        var lo = 2, hi = 45, P;
+        for (var k = 0; k < 40; k++) {
+            var y = (lo + hi) / 2, U = [sx * w, y];
+            P = [n0, add(n0, mul(sub(U, n0), 0.5)), add(U, [-sx * 3.2, -0.8]), U];
+            if (arcLen(P, 0, 1) > L) hi = y; else lo = y;
+        }
+        return P;
+    }
+    var Nf = [-a, 0.6], Nb = [bb, 0.6], Sf = sSeam(Nf, -1, Lf), Sb = sSeam(Nb, 1, Lbk);
     var SLC = len(sub(G.SP, G.HPS)) + M.SL;
-    var sleeve = [N([-a, 0]), N([bb, 0]), N(Ub), N([M.SO, SLC]), N([-M.SO, SLC]), N(Uf)];
+    var sleeve = [N(Nf, Sf[1]), N([0, 0], [-a / 2, 0], [bb / 2, 0]), N(Nb, null, Sb[1]), N(Sb[3], Sb[2]),
+                  N([M.SO, SLC]), N([-M.SO, SLC]), N(Sf[3], null, Sf[2])];
     var neck = 2 * arcLen(G.FN, 0, 1) + 2 * arcLen(G.BN, 0, 1), ribL = neck * M.RIBK;
     LOG.push("kalıp: raglan dikişi ön " + Lf.toFixed(2) + " / arka " + Lbk.toFixed(2) + " cm, kol boyu (orta) " + SLC.toFixed(2) +
         " cm, yaka dikişi " + neck.toFixed(2) + " cm, ribana " + ribL.toFixed(2) + " cm");
@@ -352,7 +367,7 @@ function pattern(b1) {
     piece(Lp, Lb, rectNodes(-ribL / 2 + 22.5, 0, ribL / 2 + 22.5, 2 * M.RIB), "YAKA RİBANASI (2 kat)", "1 adet", false);
     OX = 0; OY = -top * CM;
     var Li = doc.layers.getByName("Bilgi (yazdırılmaz)");
-    text(Li, "KESİM KALIBI (referans, M beden, 1:1) · kesikli = dikiş çizgisi · kalın = kesim çizgisi (+1 cm dikiş payı) · mavi alan = baskı taşması (+1,5 cm)\n" +
+    text(Li, "KESİM KALIBI (referans, M beden, 1:1) · kesikli = dikiş çizgisi · kalın = kesim çizgisi (+1 cm dikiş payı) · mavi bant = baskı taşması (+1,5 cm; desen buraya kadar uzatılır)\n" +
         "Kesin kalıp ve kumaş çekme payı baskı firmasından alınmalıdır; bu parçalar yerleşim ve tasarım içindir.", [-30, -8], 34, C.line, Justification.LEFT);
     // second artboard round the pattern
     var b = null;
