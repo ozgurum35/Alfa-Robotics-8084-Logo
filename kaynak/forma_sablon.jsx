@@ -4,7 +4,7 @@
 //  - body: mirrored about the axis; straight shoulder + circular round tangent to the straight sleeve edge;
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
-//  - piping: filled 1 pt strips that end exactly on the shoulder line / sleeve edges (nothing sticks out)
+//  - sleeve piping: filled 1 pt strips, logo navy, ending exactly on the sleeve edges; no collar piping
 //  - front square pattern (user 2026-11-27/28, from the 2024 forma): 6 per row, 4 rows, whole squares at the side seams
 //    and in the bottom row, cut parallel to the shoulder line and to the collar, light blue -> navy -> smoky navy (see below)
 // Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
@@ -15,8 +15,15 @@ var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
+// colour on the quadratic curve through a (t = 0), b (t = 0.5) and c (t = 1) (exactly a, b, c there), channels kept in 0..100
+var COLLAR_STOPS = 9;
+function smoothMix(a, b, c, t) {
+    var la = 2 * (t - 0.5) * (t - 1), lb = -4 * t * (t - 1), lc = 2 * t * (t - 0.5);
+    function ch(n) { return Math.max(0, Math.min(100, a[n] * la + b[n] * lb + c[n] * lc)); }
+    return cmyk(ch("cyan"), ch("magenta"), ch("yellow"), ch("black"));
+}
 // body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
-var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
+var C = { body: cmyk(84, 74, 50, 60), inside: cmyk(65, 11, 11, 0) };
 
 // ---- vector helpers ----
 function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -146,12 +153,7 @@ var frontBand = bottomArcBack(bottomArc(new PB(HPS).line(FCO), FN.c, FO, FCO, mx
 var BO = BN.R + T, BCO = shoulderPt(BN.c, BO);
 var backBand = bottomArcBack(bottomArc(new PB(HPS), BN.c, BN.R, HPS, mxp(HPS)).line(mxp(BCO)), BN.c, BO, mxp(BCO), BCO).close();
 
-// ---- piping strips (PIPE wide, centred on the rib's outer edge / 4.4 pt inside the cuff) ----
-function ringStrip(c, R) {                        // arc strip between R -+ PIPE/2, cut exactly by both shoulder lines
-    var a = shoulderPt(c, R - PIPE / 2), b = shoulderPt(c, R + PIPE / 2);
-    return bottomArcBack(bottomArc(new PB(a), c, R - PIPE / 2, a, mxp(a)).line(mxp(b)), c, R + PIPE / 2, mxp(b), b).close();
-}
-var frontPipe = ringStrip(FN.c, FO), backPipe = ringStrip(BN.c, BO);
+// ---- sleeve piping strips (PIPE wide, 4.4 pt inside the cuff); no collar piping (user 2026-11-28: removed) ----
 var p0 = add(CUFF_O, mul(UD, 4.4 - PIPE / 2)), p1 = add(CUFF_I, mul(UD, 4.4 - PIPE / 2));
 var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIPE)))];
 var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
@@ -168,7 +170,7 @@ var A1 = ODD ? SQ / 2 + BAR : BAR / 2;                // inner edge of the first
 var LOGO = { navy: cmyk(100, 82, 36, 23), light: cmyk(58, 4, 1, 0) };   // ALFA Lacivert / ALFA Açık Mavi (logo CMYK)
 var DOWN = [SD[1], -SD[0]]; if (DOWN[1] > 0) DOWN = mul(DOWN, -1);   // normal of the shoulder line, into the body
 var SA = add(HPS, mul(DOWN, BAR));                    // shoulder cut: shoulder line moved in by one line width
-var RP = FO + PIPE / 2 + BAR;                         // collar cut: outer edge of the piping + one line width (parallel to the collar)
+var RP = FO + BAR;                                    // collar cut: outer edge of the rib + one line width (parallel to the collar)
 var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut meets the collar
 // the shoulder edge is straight up to S1, then the round (FC, FRAD) begins; the cut follows both one line width
 // inside (user: "üst taraflar omuza paralel kesilmemiş" - a straight cut drifted away from the round near the seam)
@@ -251,8 +253,10 @@ try {
     // clean file: drop Illustrator's default swatches, swatch groups, gradients, symbols and graphic styles
     for (var i = doc.swatchGroups.length - 1; i > 0; i--) { try { doc.swatchGroups[i].remove(); } catch (e) {} }
     for (var i = doc.swatches.length - 1; i >= 0; i--) {
-        var w = doc.swatches[i], t = w.color.typename;
-        if (t == "NoColor" || (t == "SpotColor" && w.color.spot.colorType == ColorModel.REGISTRATION)) continue;
+        var w = doc.swatches[i], keep = false;
+        // some default swatches throw PARM when their spot is read: those are removed like the others
+        try { var t = w.color.typename; keep = t == "NoColor" || (t == "SpotColor" && w.color.spot.colorType == ColorModel.REGISTRATION); } catch (e) {}
+        if (keep) continue;
         try { w.remove(); } catch (e) {}
     }
     for (var i = doc.spots.length - 1; i >= 0; i--) { try { if (doc.spots[i].colorType != ColorModel.REGISTRATION) doc.spots[i].remove(); } catch (e) {} }
@@ -260,13 +264,14 @@ try {
     for (var i = doc.symbols.length - 1; i >= 0; i--) { try { doc.symbols[i].remove(); } catch (e) {} }
     for (var i = doc.graphicStyles.length - 1; i > 0; i--) { try { doc.graphicStyles[i].remove(); } catch (e) {} }
     // one named global process swatch per colour; every fill uses them (the 2024 file had two nearly equal cyans,
-    // 65/11/11/0 for the collar inside and 66/10/11/0 for the piping: now one)
+    // 65/11/11/0 for the collar inside and 66/10/11/0 for the piping: now one; collar piping later removed)
     function swatch(name, c) {
         var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = c;
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
+    var RAW = { light: LOGO.light, navy: LOGO.navy, body: C.body };   // CMYK values, before they become swatches
     C.body = swatch("ALFA Füme Lacivert", C.body);
-    C.inside = swatch("ALFA Forma Camgöbeği", C.inside); C.piping = C.inside;
+    C.inside = swatch("ALFA Forma Camgöbeği", C.inside);
     LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
     LOGO.light = swatch("ALFA Açık Mavi", LOGO.light);
     var L0 = doc.layers[0]; L0.name = "Gövde";
@@ -301,7 +306,7 @@ try {
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
-        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
+        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine ve omuz yuvarlagina paralel (es merkezli, yaricap " + FRC.toFixed(3) + " = " + FRAD.toFixed(3) + " - cizgi), " + BAR.toFixed(3) + " pt iceride, yan dikiste " + SP[1].toFixed(2) + "; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi yakaya paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
     // collar rib (user 2026-11-28): across the rib, from its lower (outer) edge to its upper (inner) edge: body smoky
     // navy -> logo navy -> logo light blue, the same all round the collar (a top-to-bottom gradient over the band's
@@ -311,9 +316,19 @@ try {
     for (var i = 0; i < 2; i++) {
         var B = bands[i], rin = B[3] / B[4] * 100;
         var yg = doc.gradients.add(); yg.name = "ALFA Forma " + B[5] + " Yaka Geçişi"; yg.type = GradientType.RADIAL;
-        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[0].midPoint = 50; yg.gradientStops[0].color = LOGO.light;
-        yg.gradientStops[1].rampPoint = 100; yg.gradientStops[1].midPoint = 50; yg.gradientStops[1].color = C.body;
-        var ym = yg.gradientStops.add(); ym.rampPoint = (rin + 100) / 2; ym.midPoint = 50; ym.color = LOGO.navy;
+        // gentle blend (user: "biraz daha yavaş yavaş"): one smooth curve through light blue, navy and smoky navy
+        // (no kink at the navy), as COLLAR_STOPS stops; the three logo/body colours stay the swatches themselves
+        // Illustrator refuses a ramp point on or past a neighbour: end stops first, then each new stop between them in
+        // order; colours afterwards by position. All stops are process colours with the swatch values (giving swatch
+        // colours to stops of a gradient with added stops turned every swatch stop into the last swatch set)
+        yg.gradientStops[0].rampPoint = rin; yg.gradientStops[1].rampPoint = 100;
+        for (var j = 1; j < COLLAR_STOPS - 1; j++) yg.gradientStops.add().rampPoint = rin + (100 - rin) * j / (COLLAR_STOPS - 1);
+        var objs = []; for (var j = 0; j < COLLAR_STOPS; j++) { objs.push(yg.gradientStops[j]); objs[j].midPoint = 50; }
+        objs.sort(function (p, q) { return p.rampPoint - q.rampPoint; });
+        for (var j = 0; j < COLLAR_STOPS; j++) objs[j].color = smoothMix(RAW.light, RAW.navy, RAW.body, j / (COLLAR_STOPS - 1));
+        var dbg = []; for (var j = 0; j < yg.gradientStops.length; j++) { var q = yg.gradientStops[j], c = q.color; if (c.typename == "SpotColor") c = c.spot.color;
+            dbg.push(q.rampPoint.toFixed(1) + ":" + Math.round(c.cyan) + "/" + Math.round(c.magenta) + "/" + Math.round(c.yellow) + "/" + Math.round(c.black)); }
+        LOG.push(B[5] + " yaka gecis duraklari (konum %: CMYK): " + dbg.join("  "));
         var yc = new GradientColor(); yc.gradient = yg;
         var g = Ly.groupItems.add(); g.name = B[5] + " yaka ribanası";
         var b0 = [B[2][0], B[2][1] - B[4]];
@@ -322,8 +337,6 @@ try {
         draw(g, B[0], B[1], { fill: null, name: (i ? "Arka" : "On") + " yaka kirpma" });
         g.clipped = true;
     }
-    draw(Lp, frontPipe, AF, { fill: C.piping, name: "Ön yaka biyesi" });
-    draw(Lp, backPipe, AB, { fill: C.piping, name: "Arka yaka biyesi" });
     var axes = [[AF, "Ön"], [AB, "Arka"]];
     for (var i = 0; i < 2; i++) {
         draw(Lp, sleevePipe, axes[i][0], { fill: LOGO.navy, name: axes[i][1] + " sol kol biyesi" });   // user: logo navy
