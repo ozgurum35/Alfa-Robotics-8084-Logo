@@ -1,7 +1,7 @@
 ﻿﻿// ALFA 8084 blank jersey template (forma şablonu): one template, flat front and back, 1:1, size M, centimetres.
-// Style: clean technical flat – set-in sleeve hanging down, crew neck rib, double-needle stitching,
-// white panels with black outline and light fold lines.
-// Layers (bottom -> top): Renk alanları (fills, recolour here), Kıvrımlar (fold lines), Çizgiler, Dikiş izleri;
+// Style: flat vector, outlines only – set-in sleeve hanging down, crew neck rib, white panels, black lines;
+// no fold lines, no stitches (user request).
+// Layers (bottom -> top): Renk alanları (fills, recolour here), Çizgiler;
 // hidden and non-printing: Baskı alanları, Ad - Numara, Ölçüler, Bilgi.
 // Geometry: x right from the centre line, y down from the high-point-shoulder (HPS) line, in cm.
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu (M)";
@@ -19,9 +19,7 @@ var M = {
     SA: 47,     // sleeve angle below horizontal (sleeves hang down)
     SL: 19,     // sleeve length along the top edge
     SO: 17,     // sleeve opening, flat
-    LEN: 72,    // body length HPS -> hem
-    HEM: [1.6, 2.2],   // double-needle hem stitches (cm from edge)
-    SHEM: [1.4, 2.0]   // double-needle sleeve hem stitches
+    LEN: 72     // body length HPS -> hem
 };
 
 // ---- vectors ----
@@ -45,21 +43,15 @@ function symOpen(half) {  // half: outer end -> axis
     return a.concat(r);
 }
 function mirrorAll(nodes) { var r = []; for (var i = nodes.length - 1; i >= 0; i--) r.push(mir(nodes[i])); return r; }
-function shift(nodes, d) {  // move a node list by vector d
-    var r = []; for (var i = 0; i < nodes.length; i++) { var k = nodes[i]; r.push({ p: add(k.p, d), i: k.i ? add(k.i, d) : null, o: k.o ? add(k.o, d) : null }); }
-    return r;
-}
 
 // ---- Illustrator ----
 var doc, OX = 0, OY = 0;
 function pt(p) { return [OX + p[0] * CM, OY - p[1] * CM]; }
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
 var C = {
-    white: cmyk(0, 0, 0, 0), inside: cmyk(0, 0, 0, 12), line: cmyk(0, 0, 0, 100), stitch: cmyk(0, 0, 0, 80),
-    fold: cmyk(0, 0, 0, 22), guide: cmyk(100, 0, 0, 0), dim: cmyk(0, 100, 0, 0)
+    white: cmyk(0, 0, 0, 0), line: cmyk(0, 0, 0, 100), guide: cmyk(100, 0, 0, 0), dim: cmyk(0, 100, 0, 0)
 };
-var W = { out: 5, seam: 3.5, stitch: 1.8, fold: 3 };
-var DASH = [7, 5];
+var W = { out: 5, seam: 3.5 };
 function draw(parent, nodes, closed, s) {
     var p = parent.pathItems.add();
     for (var i = 0; i < nodes.length; i++) {
@@ -128,17 +120,9 @@ function outline() {
 function sleeve() {  // right sleeve panel: SP -> ST -> UA -> armhole seam back to SP
     return [N(G.SP, G.ARM[0].o), N(G.ST), N(G.UA, null, G.ARM[1].i)];
 }
-function hemLine(d) {  // body hem stitch d cm above the hem
-    return symOpen([N([G.HX - 0.02, M.LEN - 0.3 - d], null, [16, M.LEN - d]), N([0, M.LEN - d], [8, M.LEN - d])]);
-}
-function cuffLine(d) {  // sleeve hem stitch d cm in from the cuff, from the top edge to the armhole seam side
-    var a = add(G.ST, mul(G.dir, -d)), b = add(G.UA, mul(G.dir, -d));
-    b = add(b, mul(sub(a, b), 0.04));
-    return [N(a), N(b)];
-}
 
-function drawView(front, Lc, Lf, Ll, Ls) {
-    // fills
+function drawView(front, Lc, Ll) {
+    // fills (recolour here)
     draw(Lc, outline(), true, { fill: C.white, name: "Gövde" });
     draw(Lc, sleeve(), true, { fill: C.white, name: "Sağ kol" });
     draw(Lc, mirrorAll(sleeve()), true, { fill: C.white, name: "Sol kol" });
@@ -146,38 +130,17 @@ function drawView(front, Lc, Lf, Ll, Ls) {
         var rib = symClosed([N([0, G.TOP], null, [3.5, G.TOP]), N(G.HPS, [6.8, 0.25], G.FN[0].o), N([0, M.FND], G.FN[1].i)]);
         var inside = symClosed([N([0, 2.2], null, G.BNI[1].i), N(G.FNI[0].p, G.BNI[0].o, G.FNI[0].o), N([0, M.FND - M.RIB], G.FNI[1].i)]);
         draw(Lc, rib, true, { fill: C.white, name: "Yaka ribanası" });
-        draw(Lc, inside, true, { fill: C.inside, name: "Arka yaka içi" });
+        draw(Lc, inside, true, { fill: C.white, name: "Arka yaka içi" });
         draw(Ll, inside, true, { stroke: C.line, w: W.seam });
-        draw(Ll, symOpen(G.FN), false, { stroke: C.line, w: W.seam, name: "Yaka dikiş hattı" });
-        // double needle on the rib, just inside the seam and the inner edge
-        draw(Ls, symOpen(shift([N([M.NW - 0.45, 0.2], null, [M.NW - 0.45, 5.4]), N([0, M.FND - 0.45], [5.0, M.FND - 0.45])], [0, 0])), false,
-            { stroke: C.stitch, w: W.stitch, dash: DASH, name: "Yaka çift dikiş" });
-        draw(Ls, symOpen([N([M.NW - 0.9, 0.35], null, [M.NW - 0.9, 5.2]), N([0, M.FND - 0.9], [4.8, M.FND - 0.9])]), false,
-            { stroke: C.stitch, w: W.stitch, dash: DASH });
+        draw(Ll, symOpen(G.FN), false, { stroke: C.line, w: W.seam, name: "Yaka hattı" });
     } else {
         var band = symClosed([N([0, G.TOP], null, [3.5, G.TOP]), N(G.HPS, [6.8, 0.25], G.BN[0].o), N([0, M.BND], G.BN[1].i)]);
         draw(Lc, band, true, { fill: C.white, name: "Yaka ribanası" });
-        draw(Ll, symOpen(G.BN), false, { stroke: C.line, w: W.seam, name: "Yaka dikiş hattı" });
-        draw(Ls, symOpen([N([M.NW - 0.3, 0.45], null, [7.4, M.BND + 0.5]), N([0, M.BND + 0.5], [3.2, M.BND + 0.5])]), false,
-            { stroke: C.stitch, w: W.stitch, dash: DASH, name: "Yaka dikişi" });
+        draw(Ll, symOpen(G.BN), false, { stroke: C.line, w: W.seam, name: "Yaka hattı" });
     }
-    // fold lines (light), under the outline
-    both(Lf, [N([G.UX - 3.2, G.UA[1] + 3], null, [G.UX - 4.2, G.UA[1] + 12]), N([G.UX - 4.6, G.UA[1] + 27], [G.UX - 4.8, G.UA[1] + 20])], false,
-        { stroke: C.fold, w: W.fold, name: "Kıvrım" });
-    both(Lf, [N([G.UX - 1.4, M.LEN - 14], null, [G.UX - 1.6, M.LEN - 9]), N([G.UX - 1.2, M.LEN - 3.5], [G.UX - 1.4, M.LEN - 6])], false,
-        { stroke: C.fold, w: W.fold });
-    both(Lf, [N(add(G.SP, [1.6, 6]), null, add(G.SP, [1.3, 11])), N(add(G.UA, [1.4, -6]), add(G.UA, [1.0, -10]))], false,
-        { stroke: C.fold, w: W.fold });
-    // outline and seams
+    // outline and sleeve seams only (flat design: no folds, no stitches)
     draw(Ll, outline(), true, { stroke: C.line, w: W.out, name: "Dış hat" });
-    both(Ll, G.ARM, false, { stroke: C.line, w: W.seam, name: "Kol takma dikişi" });
-    // stitches
-    for (var i = 0; i < 2; i++) {
-        draw(Ls, hemLine(M.HEM[i]), false, { stroke: C.stitch, w: W.stitch, dash: DASH, name: "Etek çift dikiş" });
-        both(Ls, cuffLine(M.SHEM[i]), false, { stroke: C.stitch, w: W.stitch, dash: DASH, name: "Kol ağzı çift dikiş" });
-    }
-    both(Ls, [N(add(G.SP, [-0.45, 0.4]), null, add(G.SP, [-1.4, 8.3])), N(add(G.UA, [-0.5, -0.4]), add(G.UA, [-1.7, -7]))], false,
-        { stroke: C.stitch, w: W.stitch, dash: DASH, name: "Kol takma üst dikiş" });
+    both(Ll, G.ARM, false, { stroke: C.line, w: W.seam, name: "Kol hattı" });
 }
 
 // print areas (sizes: TUSEMSPOR logo placement guide typical values); clear of collar, seams and hem
@@ -215,13 +178,13 @@ function build() {
     doc = app.documents.add(DocumentColorSpace.CMYK, 1000, 1000);
     try { FONT = app.textFonts.getByName("ArialMT"); } catch (e) { FONT = null; }
     var Lc = doc.layers[0]; Lc.name = "Renk alanları";
-    var Lf = layer("Kıvrımlar"), Ll = layer("Çizgiler"), Ls = layer("Dikiş izleri");
+    var Ll = layer("Çizgiler");
     var Lg = layer("Baskı alanları (yazdırılmaz)", false), Ln = layer("Ad - Numara (yazdırılmaz)", false);
     var Ld = layer("Ölçüler (yazdırılmaz)", false), Li = layer("Bilgi (yazdırılmaz)", false);
     var GAP = 92;
     for (var v = 0; v < 2; v++) {
         var front = v == 0; OX = v * GAP * CM; OY = 0;
-        drawView(front, Lc, Lf, Ll, Ls);
+        drawView(front, Lc, Ll);
         text(Li, front ? "ÖN" : "ARKA", [0, M.LEN + 6], 60, C.line);
         sleeveArea(Lg, false); sleeveArea(Lg, true);
         if (front) {
@@ -241,7 +204,7 @@ function build() {
         [GAP / 2, M.LEN + 13], 26, C.line);
     // artboard: the garments only (guides and info stay outside the visible frame where possible)
     var b = null;
-    var ls = [Lc, Lf, Ll, Ls];
+    var ls = [Lc, Ll];
     for (var l = 0; l < ls.length; l++) for (var i = 0; i < ls[l].pageItems.length; i++) {
         var g = ls[l].pageItems[i].visibleBounds;
         if (!b) b = g.slice(); else { b[0] = Math.min(b[0], g[0]); b[1] = Math.max(b[1], g[1]); b[2] = Math.max(b[2], g[2]); b[3] = Math.min(b[3], g[3]); }
