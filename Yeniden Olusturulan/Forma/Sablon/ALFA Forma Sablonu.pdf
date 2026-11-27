@@ -1,5 +1,5 @@
 %PDF-1.6%‚„œ”
-1 0 obj<</Metadata 2 0 R/OCProperties<</D<</ON[5 0 R 6 0 R 7 0 R]/Order 8 0 R/RBGroups[]>>/OCGs[5 0 R 6 0 R 7 0 R]>>/Pages 3 0 R/Type/Catalog>>endobj2 0 obj<</Length 47282/Subtype/XML/Type/Metadata>>stream
+1 0 obj<</Metadata 2 0 R/OCProperties<</D<</ON[5 0 R 6 0 R 7 0 R]/Order 8 0 R/RBGroups[]>>/OCGs[5 0 R 6 0 R 7 0 R]>>/Pages 3 0 R/Type/Catalog>>endobj2 0 obj<</Length 45600/Subtype/XML/Type/Metadata>>stream
 <?xpacket begin="Ôªø" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 10.0-c000 1.000000, 0000/00/00-00:00:00        ">
    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -21,9 +21,9 @@
                <rdf:li xml:lang="x-default">ALFA Forma Sablonu</rdf:li>
             </rdf:Alt>
          </dc:title>
-         <xmp:MetadataDate>2026-11-27T23:40:58+03:00</xmp:MetadataDate>
-         <xmp:ModifyDate>2026-11-27T23:40:58+03:00</xmp:ModifyDate>
-         <xmp:CreateDate>2026-11-27T23:40:58+03:00</xmp:CreateDate>
+         <xmp:MetadataDate>2026-11-27T23:42:37+03:00</xmp:MetadataDate>
+         <xmp:ModifyDate>2026-11-27T23:42:37+03:00</xmp:ModifyDate>
+         <xmp:CreateDate>2026-11-27T23:42:37+03:00</xmp:CreateDate>
          <xmp:CreatorTool>Adobe Illustrator 30.8 (Windows)</xmp:CreatorTool>
          <xmp:Thumbnails>
             <rdf:Alt>
@@ -35,13 +35,13 @@
                </rdf:li>
             </rdf:Alt>
          </xmp:Thumbnails>
-         <xmpMM:InstanceID>uuid:0444fff1-15f3-4b3f-8525-4f4fb134f08a</xmpMM:InstanceID>
-         <xmpMM:DocumentID>xmp.did:6368e59e-012c-124f-98b3-ec0c9589914e</xmpMM:DocumentID>
+         <xmpMM:InstanceID>uuid:c8ba9906-e53c-4181-a14d-5cc017dc922e</xmpMM:InstanceID>
+         <xmpMM:DocumentID>xmp.did:9f9f66c0-3278-d34b-8113-7b5f683a74db</xmpMM:DocumentID>
          <xmpMM:OriginalDocumentID>uuid:5D20892493BFDB11914A8590D31508C8</xmpMM:OriginalDocumentID>
          <xmpMM:RenditionClass>proof:pdf</xmpMM:RenditionClass>
          <xmpMM:DerivedFrom rdf:parseType="Resource">
-            <stRef:instanceID>uuid:1c1c3c4b-91b0-401e-92fd-620ca324fe0b</stRef:instanceID>
-            <stRef:documentID>xmp.did:1d25b27f-a3b4-b74f-9cd4-7cd54b3705e5</stRef:documentID>
+            <stRef:instanceID>uuid:f2b2c505-26dc-4c1a-9a25-e20657338d32</stRef:instanceID>
+            <stRef:documentID>xmp.did:df43e65c-da31-e04b-9a54-a1c1ee37f744</stRef:documentID>
             <stRef:originalDocumentID>uuid:5D20892493BFDB11914A8590D31508C8</stRef:originalDocumentID>
             <stRef:renditionClass>proof:pdf</stRef:renditionClass>
          </xmpMM:DerivedFrom>
@@ -49,15 +49,15 @@
             <rdf:Seq>
                <rdf:li rdf:parseType="Resource">
                   <stEvt:action>saved</stEvt:action>
-                  <stEvt:instanceID>xmp.iid:38c80851-d7dd-004a-b611-f0b27cac0534</stEvt:instanceID>
-                  <stEvt:when>2022-02-18T22:13:46+03:00</stEvt:when>
-                  <stEvt:softwareAgent>Adobe Illustrator 26.0 (Windows)</stEvt:softwareAgent>
+                  <stEvt:instanceID>xmp.iid:df43e65c-da31-e04b-9a54-a1c1ee37f744</stEvt:instanceID>
+                  <stEvt:when>2026-11-27T23:42:37+03:00</stEvt:when>
+                  <stEvt:softwareAgent>Adobe Illustrator 30.8 (Windows)</stEvt:softwareAgent>
                   <stEvt:changed>/</stEvt:changed>
                </rdf:li>
                <rdf:li rdf:parseType="Resource">
                   <stEvt:action>saved</stEvt:action>
-                  <stEvt:instanceID>xmp.iid:6368e59e-012c-124f-98b3-ec0c9589914e</stEvt:instanceID>
-                  <stEvt:when>2026-11-27T23:40:58+03:00</stEvt:when>
+                  <stEvt:instanceID>xmp.iid:9f9f66c0-3278-d34b-8113-7b5f683a74db</stEvt:instanceID>
+                  <stEvt:when>2026-11-27T23:42:37+03:00</stEvt:when>
                   <stEvt:softwareAgent>Adobe Illustrator 30.8 (Windows)</stEvt:softwareAgent>
                   <stEvt:changed>/</stEvt:changed>
                </rdf:li>
@@ -70,9 +70,9 @@
          <xmpTPg:HasVisibleTransparency>False</xmpTPg:HasVisibleTransparency>
          <xmpTPg:NPages>1</xmpTPg:NPages>
          <xmpTPg:MaxPageSize rdf:parseType="Resource">
-            <stDim:w>297.000024</stDim:w>
-            <stDim:h>209.999994</stDim:h>
-            <stDim:unit>Millimeters</stDim:unit>
+            <stDim:w>841.890015</stDim:w>
+            <stDim:h>595.280029</stDim:h>
+            <stDim:unit>Points</stDim:unit>
          </xmpTPg:MaxPageSize>
          <xmpTPg:PlateNames>
             <rdf:Seq>
@@ -449,41 +449,12 @@
                            <xmpG:yellow>80.000000</xmpG:yellow>
                            <xmpG:black>70.000000</xmpG:black>
                         </rdf:li>
-                        <rdf:li rdf:parseType="Resource">
-                           <xmpG:swatchName>PANTONE Cool Gray 7 C</xmpG:swatchName>
-                           <xmpG:type>SPOT</xmpG:type>
-                           <xmpG:tint>100.000000</xmpG:tint>
-                           <xmpG:mode>LAB</xmpG:mode>
-                           <xmpG:L>63.137299</xmpG:L>
-                           <xmpG:A>0</xmpG:A>
-                           <xmpG:B>-1</xmpG:B>
-                        </rdf:li>
-                        <rdf:li rdf:parseType="Resource">
-                           <xmpG:swatchName>AutoCAD Color 6</xmpG:swatchName>
-                           <xmpG:type>PROCESS</xmpG:type>
-                           <xmpG:tint>100.000000</xmpG:tint>
-                           <xmpG:mode>CMYK</xmpG:mode>
-                           <xmpG:cyan>9.546044</xmpG:cyan>
-                           <xmpG:magenta>0.000000</xmpG:magenta>
-                           <xmpG:yellow>95.205611</xmpG:yellow>
-                           <xmpG:black>0.000000</xmpG:black>
-                        </rdf:li>
-                        <rdf:li rdf:parseType="Resource">
-                           <xmpG:swatchName>PANTONE 294 CV</xmpG:swatchName>
-                           <xmpG:type>SPOT</xmpG:type>
-                           <xmpG:tint>100.000000</xmpG:tint>
-                           <xmpG:mode>CMYK</xmpG:mode>
-                           <xmpG:cyan>81.960785</xmpG:cyan>
-                           <xmpG:magenta>56.078434</xmpG:magenta>
-                           <xmpG:yellow>0.000000</xmpG:yellow>
-                           <xmpG:black>18.039216</xmpG:black>
-                        </rdf:li>
                      </rdf:Seq>
                   </xmpG:Colorants>
                </rdf:li>
                <rdf:li rdf:parseType="Resource">
                   <xmpG:groupName>Griler</xmpG:groupName>
-                  <xmpG:groupType>0</xmpG:groupType>
+                  <xmpG:groupType>1</xmpG:groupType>
                   <xmpG:Colorants>
                      <rdf:Seq>
                         <rdf:li rdf:parseType="Resource">
@@ -590,7 +561,7 @@
                </rdf:li>
                <rdf:li rdf:parseType="Resource">
                   <xmpG:groupName>A√ßƒ±k Renkler</xmpG:groupName>
-                  <xmpG:groupType>0</xmpG:groupType>
+                  <xmpG:groupType>1</xmpG:groupType>
                   <xmpG:Colorants>
                      <rdf:Seq>
                         <rdf:li rdf:parseType="Resource">
@@ -678,9 +649,14 @@
                                                                                                     
                            
 <?xpacket end="w"?>
-endstreamendobj3 0 obj<</Count 1/Kids[9 0 R]/Type/Pages>>endobj9 0 obj<</ArtBox[76.5207 109.013 765.369 486.263]/BleedBox[0.0 0.0 841.89 595.276]/Contents 10 0 R/CropBox[0.0 0.0 841.89 595.276]/LastModified(D:20261127234058+03'00')/MediaBox[0.0 0.0 841.89 595.276]/Parent 3 0 R/Resources<</ExtGState<</GS0 11 0 R>>/Properties<</MC0 5 0 R/MC1 6 0 R/MC2 7 0 R>>>>/Thumb 12 0 R/TrimBox[0.0 0.0 841.89 595.276]/Type/Page>>endobj10 0 obj<</Filter/FlateDecode/Length 696>>stream
-HâÏT€é‘0}œW‰Íâ'q^O+4‚Å®∏HÃ"-¸øƒq€iª3Äƒä4⁄nÌ∆Œ9ˆ±oéÒpwLÒ≈Àc!≈“I´—î…z.ˆ◊˜·]¸µÒ`<JÒ7âü√·ı€?~~¸8Jn‘T{‘fîY,é˜¡?›áÅ3%ºR»á©•È±Q/qC√∑jqË$¿qCØ§ñ„¿FUˇëGÑßdnã€
-»ÖòÕspÂŸ≈YH≤g·‘OiTÎîW©4oTõ#◊Ní∂◊´/◊ë7πoÔø	œcW,Waªù√£Ú≠Uıﬂ>Ñ”Æ5)Òˇv¸€vº∫√åÊâ„y‚NOõπÍì∆º<~8p‹;Pxá≠í‘}áE)5Äf$äÖ©$Y–)6·k`≠ÓN©∑àä%íú	ﬁôÂbåµ(Ö/∂PŒ[‡∆vZ∏D}S¯ü˜ì¢∫ùqüívv •V»≥Q6ãø”—Ïe_∞Õ∆–avz≥m∞dã¥Çåkbê^ËüüÅ˛∆¥‘J˘œ;cPóCÉ£ª@KÖæ†XÅŒ≤F†±VWÍß\◊„c¯t#=˘=ÈUW›ØïáÊ&UcÍÜóïübLfh‹"»b‹P∑Nih#º≈B3™d´I%ÒåŸF˙© @®’!ë"∆>°’®FŸÎá<M±4ÌØY¨1‡‘Tß≈ÅoÙãú=∑KÍKÒv≠,X1∞‘pdV¶9ÕöÂJ∆´ë∏F≥;ß	<'–L›Ø(Ï;	'õãõ—Ê≠˘’y58Øßoaõã"<ká^∏lÄ†¶:…’ÚMWÑ“4D`êß=J™>†Ÿûog,>K*…«móy∏NÌˆE+∫¥5˜≥‰™äΩ∞[≈ ˇ]ÿ”Ëú¬w   ˇˇ   ˇˇ Ë˝√Õ
+endstreamendobj3 0 obj<</Count 1/Kids[9 0 R]/Type/Pages>>endobj9 0 obj<</ArtBox[76.5208 109.015 765.369 486.265]/BleedBox[0.0 0.0 841.89 595.28]/Contents 10 0 R/CropBox[0.0 0.0 841.89 595.28]/LastModified(D:20261127234237+03'00')/MediaBox[0.0 0.0 841.89 595.28]/Parent 3 0 R/Resources<</ExtGState<</GS0 11 0 R>>/Properties<</MC0 5 0 R/MC1 6 0 R/MC2 7 0 R>>>>/Thumb 12 0 R/TrimBox[0.0 0.0 841.89 595.28]/Type/Page>>endobj10 0 obj<</Filter/FlateDecode/Length 691>>stream
+HâÏTÀnAº˜WÙå∑˝Ën˜ïÄ8E(‚¿åxHlêˇ/QûôÃn≤ú–jg◊ª∫ló˚Ê*ÆØJ~ÒÚ*ßªTrïƒ≥ìè<mÊ◊˜È]˛í
+ıëÒ`<jçí?ß√Î∑%¸ñÓ2¸¯pÌ‘≠fÎN 5œ∑)^‹¶âï
+˛OR…°‘KœS$å‹i 8MÔöÁi‡ÏëèiçÃ5OÏ‘DFûëá-a¯Vbˆ¿‡∆´ãUH4P∏§√S;µ∂‡’Èù¿Í‰–6(Rû6˜¿ÀC3ÉÁ!˜G•=,}Ngç9¶=€[ü9}H7gh≈àˇO‡üO‡’5ˆË∞nØ[uÛúΩj±MÃ€„…•‚1¿#ıF“ŒF*F•É0&W¶Zd3PJıÖ[G≈ê√ƒÉ Ë›*™ÔZ·fÃ	}®ïÔm!’S‚©“e˘qà≈]_Îg∞E_„4#GkPc'uœcﬂò≠∆ú0[é‚V€a…)”+w`îº¸≈üÍ¨≠ë˛ÓT™
+bpåfm–î*–óZÔm7°z“∂áœÈ”Ö‰‰W$◊Bm?W∆Z‚A´á#aØŒj!∆=£T,z6à!
+ÎÎ∂YDAá|w T
+Ô…ÿh¿/Ì A√ÇNÖ XˆÇ1£kX‡Ëp∫a˘≠ú≥YsB‘“•ÕÅúÚñÃ°˝˙æugc¨∏Xhô#R™ûJ’≤
+ñ9[nNŸÃE-Ïπ†Œ2‚å q!r·Àòrá–‚l›Õ	Í’=˙í.n1§´»‹wBS[TÇv≈WÖ ≤A(A√ÅÉ,v”°Ÿ„∞‚æÛÇ@≠ÙrÜ<=Ü«˝*PπÙ{˙∏ô·J¯¥{√ï?H{ŸúõÙ  ˇˇ   ˇˇ Óœº~
 endstreamendobj12 0 obj<</BitsPerComponent 8/ColorSpace 13 0 R/Filter[/ASCII85Decode/FlateDecode]/Height 74/Length 469/Width 105>>stream
 8;Z\6bAMte$m[2a`d@!uVrV3rhotOGekuc!IN]H"b%!kL@C!.NikVi&!eEVpcN,_J
 /i%s.%,I0T$*_3(^6-DC+_g9OY;M3WDY'?*ap=)kUAdgac0%Z7^q9i,m).$M1Se1\
@@ -698,32 +674,32 @@ E1r!/,*0[*9.aFIR2&b-C#s<Xl5FH@[<=!#6V)uDBXnIr.F>oRZ7Dl%MLY\.?d>Mn
 VNWFKf>nDZ4OTs0S!saG>GGKUlQ*Q?45:CI&4J'_2j<etJICj7e7nPMb=O6S7UOH<
 PO7r\I.Hu&e0d&E<.')fERr/l+*W,)q^D*ai5<uuLX.7g/>$XKrcYp0n+Xl_nU*O(
 l[$6Nn+Z_Nq0]s7hs]`XX$6Ra!<<'!!!*'!!rrmPX()~>
-endstreamendobj5 0 obj<</Intent 15 0 R/Name(Gˆvde)/Type/OCG/Usage 16 0 R>>endobj6 0 obj<</Intent 17 0 R/Name(Yaka)/Type/OCG/Usage 18 0 R>>endobj7 0 obj<</Intent 19 0 R/Name(Biye)/Type/OCG/Usage 20 0 R>>endobj19 0 obj[/View/Design]endobj20 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj17 0 obj[/View/Design]endobj18 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj15 0 obj[/View/Design]endobj16 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj11 0 obj<</AIS false/BM/Normal/CA 1.0/OP false/OPM 1/SA true/SMask/None/Type/ExtGState/ca 1.0/op false>>endobj8 0 obj[7 0 R 6 0 R 5 0 R]endobj21 0 obj<</CreationDate(D:20261127234058+03'00')/Creator(Adobe Illustrator 30.8 \(Windows\))/ModDate(D:20261127234058+03'00')/Producer(Adobe PDF library 18.00)/Title(ALFA Forma Sablonu)>>endobjxref
+endstreamendobj5 0 obj<</Intent 15 0 R/Name(Gˆvde)/Type/OCG/Usage 16 0 R>>endobj6 0 obj<</Intent 17 0 R/Name(Yaka)/Type/OCG/Usage 18 0 R>>endobj7 0 obj<</Intent 19 0 R/Name(Biye)/Type/OCG/Usage 20 0 R>>endobj19 0 obj[/View/Design]endobj20 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj17 0 obj[/View/Design]endobj18 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj15 0 obj[/View/Design]endobj16 0 obj<</CreatorInfo<</Creator(Adobe Illustrator 30.8)/Subtype/Artwork>>>>endobj11 0 obj<</AIS false/BM/Normal/CA 1.0/OP false/OPM 1/SA true/SMask/None/Type/ExtGState/ca 1.0/op false>>endobj8 0 obj[7 0 R 6 0 R 5 0 R]endobj21 0 obj<</CreationDate(D:20261127234237+03'00')/Creator(Adobe Illustrator 30.8 \(Windows\))/ModDate(D:20261127234237+03'00')/Producer(Adobe PDF library 18.00)/Title(ALFA Forma Sablonu)>>endobjxref
 0 22
 0000000000 65535 f
 0000000016 00000 n
 0000000168 00000 n
-0000047528 00000 n
+0000045846 00000 n
 0000000000 00000 f
-0000049896 00000 n
-0000049964 00000 n
-0000050031 00000 n
-0000050559 00000 n
-0000047579 00000 n
-0000047943 00000 n
-0000050446 00000 n
-0000048709 00000 n
-0000049321 00000 n
-0000049369 00000 n
-0000050330 00000 n
-0000050361 00000 n
-0000050214 00000 n
-0000050245 00000 n
-0000050098 00000 n
-0000050129 00000 n
-0000050594 00000 n
+0000048205 00000 n
+0000048273 00000 n
+0000048340 00000 n
+0000048868 00000 n
+0000045897 00000 n
+0000046257 00000 n
+0000048755 00000 n
+0000047018 00000 n
+0000047630 00000 n
+0000047678 00000 n
+0000048639 00000 n
+0000048670 00000 n
+0000048523 00000 n
+0000048554 00000 n
+0000048407 00000 n
+0000048438 00000 n
+0000048903 00000 n
 trailer
-<</Size 22/Root 1 0 R/Info 21 0 R/ID[<8EE6480C1F4C244CB1C2AB94CE92F9B6><346CEA3F0F4AE64593AE1181614FFE5A>]>>
+<</Size 22/Root 1 0 R/Info 21 0 R/ID[<BD13AA78569EB741BC09FA487939278A><1B29038FFBC01747BBDE80412A2BFA8B>]>>
 startxref
-50790
+49099
 %%EOF

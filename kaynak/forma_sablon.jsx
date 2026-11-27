@@ -5,8 +5,9 @@
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
 //  - piping: filled 1 pt strips that end exactly on the shoulder line / sleeve edges (nothing sticks out)
-// Units pt, 2024 artboard; coordinates relative to the body axis (x = 0), placed at AF (front) and AB (back).
-var SRC = "C:/Users/ZGR~1/AppData/Local/Temp/claude/07b8247c8877bf55/b9e47a40-38b7-4c58-8c96-451ed2262162/scratchpad/Forma_2024_kopya.ai";
+// Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
+// is reopened and scanned for drawing errors (open paths, stray/duplicate/unneeded points, strokes, extra objects).
+// Units pt; coordinates relative to the body axis (x = 0), placed at AF (front) and AB (back), then centred on the page.
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu";
 var AF = 265.8, AB = 632.2;
 var LOG = [];
@@ -118,7 +119,21 @@ var bodyHalf = new PB([0, TOP - BACK_DIP])
     .arc(BN.c, BN.R, -Math.PI / 2, ang(HPS, BN.c))
     .line(S1).arc(FC, FRAD, fa0, fa0 + fd)
     .line(CUFF_O).line(CUFF_I).line(ARMPIT).line([ARMPIT[0], HEM]).line([0, HEM]).n;
-var BODY = sym(bodyHalf);
+// drop corner points that lie on a straight line between their neighbours (e.g. the hem centre): unneeded points
+function dropCollinear(nodes) {
+    var out = nodes.slice(), changed = true;
+    while (changed) {
+        changed = false;
+        for (var i = 0; i < out.length; i++) {
+            var a = out[(i + out.length - 1) % out.length], n = out[i], b = out[(i + 1) % out.length];
+            if (n.i || n.o || a.o || b.i) continue;
+            var u = sub(n.p, a.p), v = sub(b.p, n.p);
+            if (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-9 * Math.sqrt(dot(u, u) * dot(v, v)) && dot(u, v) > 0) { out.splice(i, 1); changed = true; break; }
+        }
+    }
+    return out;
+}
+var BODY = dropCollinear(sym(bodyHalf));
 
 // ---- front collar: inside (back of the neck, seen through the opening) and the rib band ----
 var FO = FN.R + T, FCO = shoulderPt(FN.c, FO);   // outer edge meets the shoulder line
@@ -138,16 +153,39 @@ var p0 = add(CUFF_O, mul(UD, 4.4 - PIPE / 2)), p1 = add(CUFF_I, mul(UD, 4.4 - PI
 var sleevePipe = [N(p0), N(p1), N(add(p1, mul(UD, PIPE))), N(add(p0, mul(UD, PIPE)))];
 var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePipeR.push(mirNode(sleevePipe[i]));
 
+// scan a saved document for drawing errors; every count must be 0
+function scan(d) {
+    var e = { open: 0, few: 0, dup: 0, colinear: 0, stroked: 0, hidden: 0, extra: 0 }, names = [];
+    for (var i = 0; i < d.pathItems.length; i++) {
+        var it = d.pathItems[i], pp = it.pathPoints, n = pp.length;
+        names.push(it.name);
+        if (!it.closed) e.open++;
+        if (n < 3) e.few++;
+        if (it.stroked) e.stroked++;
+        if (it.hidden || it.locked) e.hidden++;
+        for (var k = 0; k < n; k++) {
+            var a = pp[(k + n - 1) % n], q = pp[k], b = pp[(k + 1) % n];
+            var dx = q.anchor[0] - b.anchor[0], dy = q.anchor[1] - b.anchor[1];
+            if (Math.sqrt(dx * dx + dy * dy) < 0.01) e.dup++;
+            function same(p, r) { return Math.abs(p[0] - r[0]) + Math.abs(p[1] - r[1]) < 1e-4; }
+            if (same(q.leftDirection, q.anchor) && same(q.rightDirection, q.anchor) && same(a.rightDirection, a.anchor) && same(b.leftDirection, b.anchor)) {
+                var u = [q.anchor[0] - a.anchor[0], q.anchor[1] - a.anchor[1]], v = [b.anchor[0] - q.anchor[0], b.anchor[1] - q.anchor[1]];
+                if (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-6 * Math.sqrt(dot(u, u) * dot(v, v)) && dot(u, v) > 0) e.colinear++;
+            }
+        }
+    }
+    e.extra = d.pageItems.length - d.pathItems.length + d.rasterItems.length + d.placedItems.length + d.textFrames.length + d.symbolItems.length;
+    LOG.push("kaydedilen .ai yeniden acildi: " + d.pathItems.length + " yol (" + names.join(", ") + "), katmanlar " + d.layers.length +
+        ", renk " + (d.documentColorSpace == DocumentColorSpace.CMYK ? "CMYK" : "RGB") + ", sayfa " + d.width.toFixed(2) + " x " + d.height.toFixed(2));
+    LOG.push("hata taramasi: acik yol " + e.open + ", 3ten az noktali yol " + e.few + ", ust uste nokta " + e.dup + ", gereksiz (dogru uzerinde) nokta " +
+        e.colinear + ", konturlu yol " + e.stroked + ", gizli/kilitli " + e.hidden + ", fazladan nesne " + e.extra);
+    d.close(SaveOptions.DONOTSAVECHANGES);
+}
+
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
-    app.open(new File(SRC));
-    var doc = null; for (var i = 0; i < app.documents.length; i++) if (app.documents[i].name == "Forma_2024_kopya.ai") doc = app.documents[i];
-    // empty the copy (keeps the 2024 artboard and colour mode)
-    for (var l = doc.layers.length - 1; l >= 0; l--) { doc.layers[l].locked = false; doc.layers[l].visible = true; }
-    while (doc.layers.length > 1) doc.layers[doc.layers.length - 1].remove();
-    var L0 = doc.layers[0];
-    while (L0.pageItems.length) L0.pageItems[0].remove();
-    L0.name = "Gövde";
+    var doc = app.documents.add(DocumentColorSpace.CMYK, 841.89, 595.28);   // new empty A4 landscape
+    var L0 = doc.layers[0]; L0.name = "Gövde";
     var Ly = doc.layers.add(); Ly.name = "Yaka";
     var Lp = doc.layers.add(); Lp.name = "Biye";
 
@@ -213,6 +251,7 @@ try {
     s.documentEncoding = SVGDocumentEncoding.UTF8;
     doc.exportFile(new File(OUT + ".svg"), ExportType.SVG, s);
     doc.close(SaveOptions.DONOTSAVECHANGES);
+    scan(app.open(new File(OUT + ".ai")));
     LOG.push("OK");
 } catch (e) { LOG.push("HATA: " + e.message + " (satir " + e.line + ")"); }
 var fo = new File(Folder.temp + "/sablon_log.txt"); fo.encoding = "UTF-8"; fo.open("w"); fo.write(LOG.join("\n")); fo.close();
