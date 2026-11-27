@@ -5,8 +5,8 @@
 //    sleeve edges parallel (same width everywhere), cuff exactly perpendicular to them; vertical sides; straight hem
 //  - collar: concentric circular arcs -> rib band has exactly the same thickness everywhere, front and back
 //  - piping: filled 1 pt strips that end exactly on the shoulder line / sleeve edges (nothing sticks out)
-//  - front square pattern (user 2026-11-27/28, from the 2024 forma): square on the axis, whole squares at the side seams
-//    and in the bottom row, top cut parallel to the shoulder line, logo light blue -> navy gradient (see below)
+//  - front square pattern (user 2026-11-27/28, from the 2024 forma): 6 per row, 4 rows, whole squares at the side seams
+//    and in the bottom row, cut parallel to the shoulder line and to the collar, light blue -> navy -> smoky navy (see below)
 // Drawn into a new, empty A4 landscape CMYK document (nothing carried over from the 2024 file); after saving, the .ai
 // is reopened and scanned for drawing errors (open paths, stray/duplicate/unneeded points, strokes, extra objects).
 // Units pt; coordinates relative to the body axis (x = 0), placed at AF (front) and AB (back), then centred on the page.
@@ -15,7 +15,8 @@ var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
-var C = { body: cmyk(79, 71, 55, 72), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
+// body (user 2026-11-28): smoky navy = half 2024 smoke body 79/71/55/72, half logo navy 100/82/36/23
+var C = { body: cmyk(90, 77, 46, 48), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
 
 // ---- vector helpers ----
 function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -157,7 +158,7 @@ var sleevePipeR = []; for (var i = sleevePipe.length - 1; i >= 0; i--) sleevePip
 
 // ---- front square pattern (user 2026-11-28) ----
 // squares end exactly at both side seams; whole squares in the bottom row; top cut parallel to the shoulder line;
-// colour from the logo's light blue (top) to its navy (bottom). 2024 proportions kept (square : line = 3 : 1).
+// colour: logo light blue (top) -> logo navy (middle) -> body smoky navy (bottom). 2024 proportions kept (square : line = 3 : 1).
 // N_PER_ROW odd: a square on the axis; even: a line on the axis. 6 per row (user, 2026-11-28): square 24.67 pt
 // (2024: 17.01), half width = BAR/2 + 3 squares + 2 lines.
 var N_PER_ROW = 6, N_SIDE = Math.floor(N_PER_ROW / 2), ODD = N_PER_ROW % 2 == 1;
@@ -167,7 +168,7 @@ var A1 = ODD ? SQ / 2 + BAR : BAR / 2;                // inner edge of the first
 var LOGO = { navy: cmyk(100, 82, 36, 23), light: cmyk(58, 4, 1, 0) };   // ALFA Lacivert / ALFA Açık Mavi (logo CMYK)
 var DOWN = [SD[1], -SD[0]]; if (DOWN[1] > 0) DOWN = mul(DOWN, -1);   // normal of the shoulder line, into the body
 var SA = add(HPS, mul(DOWN, BAR));                    // shoulder cut: shoulder line moved in by one line width
-var RP = FO + PIPE / 2;                               // outer edge of the collar piping
+var RP = FO + PIPE / 2 + BAR;                         // collar cut: outer edge of the piping + one line width (parallel to the collar)
 var PT = lineCircle(SA, SD, FN.c, RP);                // where the shoulder cut meets the collar
 var SP = add(SA, mul(SD, (-PX - SA[0]) / SD[0]));     // where it meets the side seam
 function cutY(x) { return SA[1] + (-Math.abs(x) - SA[0]) / SD[0] * SD[1]; }   // shoulder cut height at x
@@ -254,7 +255,7 @@ try {
         var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = c;
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
-    C.body = swatch("ALFA Forma Gövde", C.body);
+    C.body = swatch("ALFA Füme Lacivert", C.body);
     C.collar = swatch("ALFA Forma Yaka", C.collar);
     C.inside = swatch("ALFA Forma Camgöbeği", C.inside); C.piping = C.inside;
     LOGO.navy = swatch("ALFA Lacivert", LOGO.navy);
@@ -269,11 +270,13 @@ try {
     // front square pattern: one compound path of squares with one gradient, clipped to the pattern area
     var gr = doc.gradients.add(); gr.name = "ALFA Forma Desen Geçişi"; gr.type = GradientType.LINEAR;
     // Illustrator spreads a gradient over the whole height of the squares (PAT_BOTTOM -> SQ_TOP) and ignores attempts
-    // to shorten or move it, so the stops carry the span: navy at the bottom of the bottom row, full logo light blue
-    // at the top of the rows (CUT_TOP); the few square tops above it near the collar stay light blue
+    // to shorten or move it, so the stops carry the span: body smoky navy at the bottom of the bottom row, logo navy
+    // in the middle, full logo light blue at the top of the rows (CUT_TOP); square tops above it stay light blue
+    // (user 2026-11-28: "üst açık mavi, ortalara doğru lacivert, en alt füme lacivert")
     var R1 = Math.min(100, (CUT_TOP - PAT_BOTTOM) / (SQ_TOP - PAT_BOTTOM) * 100);
-    gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].midPoint = 50; gr.gradientStops[0].color = LOGO.navy;
+    gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].midPoint = 50; gr.gradientStops[0].color = C.body;
     gr.gradientStops[1].rampPoint = R1; gr.gradientStops[1].midPoint = 50; gr.gradientStops[1].color = LOGO.light;
+    var gm = gr.gradientStops.add(); gm.rampPoint = R1 / 2; gm.midPoint = 50; gm.color = LOGO.navy;
     var pg = Ld.groupItems.add(); pg.name = "Ön kare deseni";
     var cp = pg.compoundPathItems.add(); cp.name = "Kareler";
     for (var i = 0; i < squares.length; i++) {
@@ -282,14 +285,14 @@ try {
         q.closed = true; q.stroked = false; q.name = "Kare";
     }
     var gc = new GradientColor(); gc.gradient = gr; cp.pathItems[0].fillColor = gc;  // default: left -> right over the width
-    cp.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom (navy) -> top (light blue)
+    cp.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: bottom (smoky navy) -> top (light blue)
     // letters and spaces only: Illustrator writes SVG url() references in Windows-1254 (breaks non-ASCII ids) and
     // escapes "-" there as _x002D_ but not in the id
     draw(pg, patRegion, AF, { fill: null, name: "Desen alani kirpma" });
     pg.clipped = true;
     LOG.push("desen: kare " + SQ.toFixed(3) + " pt, cizgi " + BAR.toFixed(3) + " pt, satirda " + cols.length + " kare (yan dikiste tam kare: " +
         (A1 + (N_SIDE - 1) * PITCH + SQ - PX).toFixed(4) + " pt fark), " + nRows + " satir, " + squares.length + " kare; alt sira tabani " + PAT_BOTTOM.toFixed(2) +
-        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine paralel, " + BAR.toFixed(3) + " pt iceride; renk lacivert -> acik mavi (%0 - %" + R1.toFixed(2) + ")");
+        " (koltuk alti " + ARMPIT[1].toFixed(2) + "); omuz kesimi omuz cizgisine paralel, " + BAR.toFixed(3) + " pt iceride; renk fume lacivert %0 -> lacivert %" + (R1 / 2).toFixed(2) + " -> acik mavi %" + R1.toFixed(2) + "; yaka kesimi biyeye paralel, " + BAR.toFixed(3) + " pt bosluklu");
     draw(Ly, frontInside, AF, { fill: C.inside, name: "Ön – arka yaka içi" });
     draw(Ly, frontBand, AF, { fill: C.collar, name: "Ön yaka ribanası" });
     draw(Ly, backBand, AB, { fill: C.collar, name: "Arka yaka ribanası" });
