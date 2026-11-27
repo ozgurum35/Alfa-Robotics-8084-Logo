@@ -15,8 +15,8 @@ var AF = 265.8, AB = 632.2;
 var LOG = [];
 
 function cmyk(c, m, y, k) { var x = new CMYKColor(); x.cyan = c; x.magenta = m; x.yellow = y; x.black = k; return x; }
-// body (user 2026-11-28): smoky navy = half 2024 smoke body 79/71/55/72, half logo navy 100/82/36/23
-var C = { body: cmyk(90, 77, 46, 48), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
+// body (user 2026-11-28): smoky navy, closer to smoke = 3/4 2024 smoke body 79/71/55/72 + 1/4 logo navy 100/82/36/23
+var C = { body: cmyk(84, 74, 50, 60), collar: cmyk(72, 64, 50, 54), inside: cmyk(65, 11, 11, 0), piping: cmyk(66, 10, 11, 0) };
 
 // ---- vector helpers ----
 function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
