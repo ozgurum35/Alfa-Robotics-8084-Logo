@@ -14,7 +14,7 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
     depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
-    sqDepth: 0, sqGlow: 0, sqGlowN: 12, sqGlowOp: 8 };   // square effects: trial, off
+    sqDepth: 0, sqGlow: 3, sqGlowN: 12, sqGlowOp: 8 };   // squares: light glow (user 2026-11-28 "az da olsa ışıma")
 var LOG = [];
 
 function bnd(it) { return it.geometricBounds; }
