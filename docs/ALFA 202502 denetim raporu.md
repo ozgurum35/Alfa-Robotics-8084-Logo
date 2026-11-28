@@ -6,10 +6,10 @@ Kapsam: `Yeniden Olusturulan/ALFA 202502 surum ailesi/` (86 dosya). Betikler: `a
 | Kontrol | Sonuç |
 |---|---|
 | Vektör | PDF ve SVG'lerde gömülü görsel 0, font / yazı 0; ana SVG'de saydamlık, gradyan, kırpma 0 |
-| Alt yol denetimi (kesişme, üst üste nokta, boş alan) | 9.132 alt yol, sorun 0 |
+| Alt yol denetimi (kesişme, üst üste nokta, boş alan) | 9.275 alt yol, sorun 0 |
 | Çok kısa parça (<0,15 pt), robot dışında | 0 (önizlemede 20 idi) |
 | Çok sivri köşe (<8°), robot dışında | 6: 4'ü göz köşesi (bilinçli), 2'si tüy ucu |
-| Robotta 1 pt² altı alan | 5.815 ("sadeleştirilmez" kararı) |
+| Robotta 1 pt² altı alan | 6.016 ("sadeleştirilmez" kararı) |
 | Tasarım – Illustrator farkı | ortalama 0,72 / 255; belirgin farklı piksel %0 |
 | CMYK dosyalarda RGB | 0 |
 
@@ -27,7 +27,7 @@ Kapsam: `Yeniden Olusturulan/ALFA 202502 surum ailesi/` (86 dosya). Betikler: `a
 | Öğe | Ölçü | Yorum |
 |---|---|---|
 | Devre | 0,156 mm (1,8 pt; ana logo 1,3 pt) | soluk, sınırda |
-| Plaka yazısı | 0,64 mm | rozette zor okunur; büyük boyda net |
+| Plaka yazısı | 0,78 mm | rozette zor okunur; büyük boyda net |
 | Kurt beyaz konturu | 0,29 mm | uygun |
 | Başlık | 3,29 mm | uygun |
 

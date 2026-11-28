@@ -14,10 +14,10 @@ from rozet_tasarim import Art, CubicPen, ccw, cw, flat, poly, tidy, xform
 
 C30 = math.cos(math.radians(30))
 X0, TH = 180.0, 4.0                                      # channel face, plate thickness
-YA, YB, ZA, ZB = 46.0, -72.0, -23.0, 23.0                # screen left / right end (y), bottom / top: centred in the
-                                                         # free stretch 59 .. -85 between the wheels
-RAISE, PAD, SQUASH = 3.0, 6.0, 0.72                      # raised letters: height off the plate, side margin, width factor
-FONT = T.FONT                                            # Classic Robot, as the title (user 2026-11-29)
+YA, YB, ZA, ZB = 50.0, -68.0, -23.0, 23.0                # screen left / right end (y), bottom / top; in the free stretch
+                                                         # 59 .. -85 between the wheels, 4 mm left of its first place (user)
+RAISE, PAD, SQUASH = 3.0, 6.0, 1.0                       # raised letters: height off the plate, side margin, width factor
+FONT = "C:/Windows/Fonts/arialbd.ttf"                    # Classic Robot was not readable at this size (user 2026-11-29)
 for _n, _rgb in {"Plaka Kırmızı": (214, 32, 39), "Plaka Kırmızı Açık": (240, 84, 80), "Plaka Kırmızı Koyu": (160, 18, 26),
                  "Plaka Kontur": (84, 8, 14), "Plaka Yazı Yan": (140, 84, 90)}.items():
     T.COL[_n] = (_rgb, T._cmyk(_rgb))
@@ -54,7 +54,7 @@ def glyphs():
         pen = CubicPen(gs); gs[cm[ord(c)]].draw(pen)
         out.append([xform(s, lambda q, x=x: (x + q[0], q[1])) for s in pen.out]); x += gs[cm[ord(c)]].width + tr
     P = np.vstack([flat(s, 12) for g in out for s in g]); lo, hi = P.min(0), P.max(0); m = (lo + hi) / 2
-    k = (YA - YB - 2 * PAD) / (hi[0] - lo[0]); kz = k / SQUASH; cy, cz = (YA + YB) / 2, (ZA + ZB) / 2
+    k = (YA - YB - 2 * PAD) / (hi[0] - lo[0]); kz = k / SQUASH; cy, cz = (YA + YB + RAISE) / 2, (ZA + ZB + RAISE) / 2   # raised letters lean right-down on screen: half of it taken back
     return [[tidy(xform(s, lambda q: (cy - (q[0] - m[0]) * k, cz + (q[1] - m[1]) * kz))) for s in g] for g in out]
 
 
