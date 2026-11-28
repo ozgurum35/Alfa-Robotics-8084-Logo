@@ -1,7 +1,8 @@
-// Extracts logos that have no source file (school badge, 3M, YouTube) from the 2024 jersey as separate vector files
-// (.ai / .pdf / .svg, artboard = artwork bounds + 10 % of the longer side). Set SRC (copy of Forma 2024.ai) first.
+﻿// Extracts logos that have no source file (school badge, 3M, YouTube) from the 2024 jersey as separate vector files
+// (.ai / .pdf / .svg, artboard = artwork bounds + 10 % of the longer side). Set SRC (copy of Forma 2024.ai) first;
+// for another source also set JOBS and LAYER (layer name) before running.
 var L = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";
-var JOBS = [[[188, -159, 228, -199], "GroupItem", "Umraniye Ataturk MTAL", "Umraniye Ataturk MTAL logo (2024 formasindan)"],
+if (typeof JOBS == "undefined") var JOBS = [[[188, -159, 228, -199], "GroupItem", "Umraniye Ataturk MTAL", "Umraniye Ataturk MTAL logo (2024 formasindan)"],
             [[574, -305, 612, -325], "CompoundPathItem", "3M", "3M logo (2024 formasindan)"],
             [[653, -338, 694, -361], "GroupItem", "YouTube Mustafa Karaca", "YouTube Mustafa Karaca (2024 formasindan)"]];
 var LOG = [];
@@ -13,7 +14,7 @@ function outline(g) {  // GroupItem.textFrames lists only direct children
 }
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
-    var src = app.open(new File(SRC)), lay = src.layers[0];
+    var src = app.open(new File(SRC)), lay = typeof LAYER == "undefined" ? src.layers[0] : src.layers.getByName(LAYER);
     for (var j = 0; j < JOBS.length; j++) {
         var it = null;
         for (var i = 0; i < lay.pageItems.length; i++) { var p = lay.pageItems[i]; if (p.parent == lay && p.typename == JOBS[j][1] && near(p.geometricBounds, JOBS[j][0])) it = p; }

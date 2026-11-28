@@ -54,6 +54,7 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
 | Sağ kol: FYEV yüksekliği | 44 pt | 12 cm |
 | Arka: okul adı genişliği / büyük harf yüksekliği | 111 / 6,4 pt | 30,5 / 1,8 cm |
 | Arka: amblem yüksekliği | 97 pt | 26,7 cm |
+| Arka: sponsor logoları genişliği | 55,5–112,7 pt | 15–31 cm |
 
 ## Yerleşim
 
@@ -67,11 +68,26 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
   - "ÜMRANİYE ATATÜRK MTAL" yazısı ve altında ALFA amblemi; ikisi de arka eksene ortalı.
   - Amblemde kalkanın ekseni ortalandı.
   - Amblemde de derinlik ve ışıma var.
-- **Sponsorlar:** Henüz yok; sonra eklenecek. Logonun altındaki ön gövde alanı ve sırt bunun için boş.
+  - Amblemin altında, eksene ortalı tek sütunda sponsorlar (yukarıdan aşağı): İstanbul Ticaret Borsası, Çetinkaya, Boeing, Rockwell Automation, Ümraniye Belediyesi. Sıra ve oranlar 2026 formasındaki gibi; aralar eşit (6 pt).
+  - Sponsorlara efekt verilmedi. Ümraniye Belediyesi kılavuzu gölge, 3B ve kabartmayı açıkça yasaklıyor.
+- Ön gövdede logonun altındaki alan boş.
 
 ## Logo kuralları
 
+**Sponsor logolarının sürümleri ve kaynakları** (koyu gövdeye uygun sürümler seçildi):
+
+| Sponsor | Formadaki sürüm | Kaynak | Durum |
+|---|---|---|---|
+| İstanbul Ticaret Borsası | Beyaz yazı, açık mavi simge | 2026 forma dosyasındaki vektör | Resmî vektör dosyası bulunamadı. Elimizdeki `istib logo-yatay.pdf` raster. Kurumdan istenmeli. |
+| Çetinkaya | Tek renk beyaz, yalnız marka yazısı | seeklogo vektör dosyası (resmî değil) | Resmî sitede yalnız PNG var. Mavisi koyu gövdede zayıf kaldığı için (≈3:1) beyaz yapıldı. 2026'daki ® işareti bu dosyada yok. Resmî vektör ve beyaz kullanım onayı istenmeli. |
+| Boeing | Tek renk beyaz | 2026 forma dosyasındaki vektör | Boeing logosu yalnız yazılı izinle kullanılabilir. Takımın Boeing temsilcisi "Sponsorship Trademark" talebi açmalı; onayda resmî dosyalar ve kılavuz gönderilir. Mavisi gövdede 2,6:1 kaldığı için beyaz kullanıldı. Beyaz kullanım onayla doğrulanmalı. |
+| Rockwell Automation | Tek renk beyaz | 2026 forma dosyasındaki vektör | Resmî medya sayfası otomatik erişime kapalıydı. Kırmızısı gövdede 2,9:1 kaldığı için beyaz kullanıldı. Resmî ters (beyaz) sürüm sponsordan doğrulanmalı. |
+| Ümraniye Belediyesi | Yatay, tek renk beyaz | Resmî kurumsal kimlik kılavuzu (umraniye.bel.tr), bölüm 1.8 "Yatay Siyah/Beyaz Kullanım", vektör | Uygun. Kılavuzun kurumsal olmayan renk zemini için önerdiği diğer seçenek: beyaz daire içinde dikey renkli logo (1.6-D). 2026'daki "kırmızı simge + beyaz yazı" kılavuzda yanlış kullanım (1.12). |
+
+Firma klasörleri: `Logolar/<Firma>/`. Özgün dosyalar değiştirilmeden saklandı; beyaz sürümler `kaynak/beyaz_surum.jsx` ile üretildi.
+
 - **FIRST ve Fikret Yüksel Eğitim Vakfı logoları resmî dosyalardır.** Renk, oran ve biçimleri değiştirilmemeli; efekt eklenmemeli.
+- **Açık konu (sponsorlar):** Boeing, Rockwell, Çetinkaya ve İstanbul Ticaret Borsası için resmî vektör dosyaları ve koyu zeminde beyaz kullanım onayı sponsorlardan istenmeli.
 - **Açık konu:** FIRST kılavuzu logonun döndürülmemesini söylüyor. Formada kola paralel olsun diye 26,2° döndürüldü. Baskıdan önce kararlaştırılmalı; gerekirse marketing@firstinspires.org'a sorulabilir.
 
 ## Baskıcıya kontrol listesi
@@ -81,3 +97,4 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
 - [ ] Renk provası (özellikle füme lacivert gövde ve açık mavi)
 - [ ] Beden tablosu ve her bedende logo ölçüleri
 - [ ] FIRST logosunun döndürülmesi (açık konu)
+- [ ] Sponsorların resmî dosyaları ve beyaz kullanım onayı (Boeing için yazılı izin)

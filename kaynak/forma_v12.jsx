@@ -16,6 +16,14 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
     depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
+    // back sponsors (user 2026-11-28, from "forma ön 2026.ai"; versions for the dark body): order and widths as in
+    // 2026 x 111/97 (its school-name width -> ours), one column on the back axis under the emblem, equal gaps
+    sponsorTop: -256, sponsorGap: 6, sponsors: [
+        ["Istanbul Ticaret Borsasi/Istanbul Ticaret Borsasi (2026 formasindan).pdf", 112.7],
+        ["Cetinkaya/Cetinkaya - beyaz (seeklogo vektorunden, yalniz marka yazisi).pdf", 79.3],
+        ["Boeing/Boeing - beyaz (2026 vektorunden).pdf", 78.2],
+        ["Rockwell Automation/Rockwell Automation - beyaz (2026 vektorunden).pdf", 69.6],
+        ["Umraniye Belediyesi/Umraniye Belediyesi - yatay beyaz (kurumsal kimlik kilavuzu 1.8).pdf", 55.5]],
     embH: 97, embCY: -191.5, embDepth: 3.6, embGlow: 6,   // back emblem (v11.1); depth + glow as the front logo (user 2026-11-28, option 3)
     sqDepth: 0, sqGlow: 2, sqGlowN: 12, sqGlowOp: 8 };   // squares: light glow (user 2026-11-28 "az da olsa ışıma")
 var LOG = [];
@@ -285,6 +293,16 @@ try {
     em.translate(-EMB_AXIS * POS.embH, 0);   // ink centre = axis - EMB_AXIS * h
     var eb = em.geometricBounds;
     if (POS.embDepth || POS.embGlow) logoEffect(em, "ALFA amblem (arka)", POS.embDepth, POS.embGlow);
+    var gs = L.groupItems.add(); gs.name = "Arka: sponsorlar", yTop = POS.sponsorTop + DY;
+    for (var i = 0; i < POS.sponsors.length; i++) {
+        var sp = importLogo(LOGOS + POS.sponsors[i][0], L); sp.move(gs, ElementPlacement.PLACEATEND); sp.name = POS.sponsors[i][0].split("/").pop().replace(".pdf", "");
+        var fx = tidy(sp);
+        fit(sp, POS.sponsors[i][1], 0, AB, 0);
+        var sb = sp.geometricBounds; sp.translate(0, yTop - sb[1]); sb = sp.geometricBounds;
+        LOG.push("sponsor " + sp.name + ": " + (sb[2] - sb[0]).toFixed(1) + " x " + (sb[1] - sb[3]).toFixed(1) + " pt, ust " + (sb[1] - DY).toFixed(1) + ", eksenden " + ((sb[0] + sb[2]) / 2 - AB).toFixed(4) + ", temizlik " + fx);
+        yTop = sb[3] - POS.sponsorGap;
+    }
+    LOG.push("sponsor sutunu alt kenari " + (yTop + POS.sponsorGap - DY).toFixed(1) + " (etek -421.75)");
     LOG.push("amblem " + (eb[2] - eb[0]).toFixed(2) + " x " + (eb[1] - eb[3]).toFixed(2) + " pt, kalkan ekseninin eksenden kaymasi " + ((eb[0] + eb[2]) / 2 + EMB_AXIS * POS.embH - AB).toFixed(4) + " (kutu kaymasi " + ((eb[0] + eb[2]) / 2 - AB).toFixed(3) + ")" +
         " pt, yazi ile arasi " + (gbb[3] - eb[1]).toFixed(2) + " pt");
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1
