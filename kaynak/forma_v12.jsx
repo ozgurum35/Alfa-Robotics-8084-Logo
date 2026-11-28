@@ -13,7 +13,8 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // user 2026-11-28: badge / flag (2024 diameter G) centred on the 2nd square column, 3rd row (school on the wearer's
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
-    depth: true, depthD: 3.6, glowN: 24, glowW: 12, glowOp: 4 };
+    depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
+    sqDepth: 0, sqGlow: 0, sqGlowN: 12, sqGlowOp: 8 };   // square effects: trial, off
 var LOG = [];
 
 function bnd(it) { return it.geometricBounds; }
@@ -180,6 +181,40 @@ try {
         ex = doc.selection[0]; ex.name = "derinlik (ALFA Lacivert)"; doc.selection = null; paint(ex, navy);
         ex.move(gd, ElementPlacement.PLACEATBEGINNING);
         LOG.push("derinlik " + POS.depthD + " pt (" + n + " kopya birlesik), isima " + POS.glowN + " kat, " + POS.glowW + " pt, her kat %" + POS.glowOp);
+    }
+    if (POS.sqDepth || POS.sqGlow) {
+        // trial (user 2026-11-28): the logo's depth / glow on the front squares, inside the pattern clip group, behind the
+        // squares; the glow carries the pattern gradient so the bottom row still fades into the body
+        doc.activate();
+        var pg = doc.layers.getByName("Desen").groupItems[0], sq = pg.compoundPathItems[0];
+        var navy2 = new SpotColor(); navy2.spot = doc.spots.getByName("ALFA Lacivert"); navy2.tint = 100;
+        if (POS.sqGlow) {
+            var sg = pg.groupItems.add(); sg.name = "kare ışıması"; sg.move(sq, ElementPlacement.PLACEAFTER);
+            for (var k = POS.sqGlowN; k >= 1; k--) {
+                var o = silhouette(sq, sg, POS.sqGlow * k / POS.sqGlowN), gcol = new GradientColor();
+                gcol.gradient = doc.gradients.getByName("ALFA Forma Desen Geçişi");
+                if (o.typename == "GroupItem") {   // the offset of separate squares expands to a group: gather it into one
+                    var cg = sg.compoundPathItems.add(), ps = [];   // compound path so one gradient spans all rows
+                    for (var j = 0; j < o.pathItems.length; j++) ps.push(o.pathItems[j]);
+                    for (var j = 0; j < ps.length; j++) ps[j].move(cg, ElementPlacement.PLACEATEND);
+                    o.remove(); o = cg;
+                }
+                if (o.typename != "CompoundPathItem") throw new Error("kare isimasi bilesik yol degil: " + o.typename);
+                o.pathItems[0].fillColor = gcol; o.pathItems[0].stroked = false;
+                o.rotate(90, false, false, true, false, Transformation.CENTER);
+                o.opacity = POS.sqGlowOp; o.name = "kare ışıması " + k;
+            }
+        }
+        if (POS.sqDepth) {
+            var sx = pg.groupItems.add(); sx.move(doc.layers.getByName("Desen"), ElementPlacement.PLACEATBEGINNING);
+            var m = Math.round(POS.sqDepth / 0.1);
+            for (var k = m; k >= 1; k--) { var c = sq.duplicate(sx, ElementPlacement.PLACEATEND); c.translate(POS.sqDepth * k / m, -POS.sqDepth * k / m); }
+            doc.selection = null; sx.selected = true;
+            app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
+            sx = doc.selection[0]; doc.selection = null; paint(sx, navy2); sx.name = "kare derinliği (ALFA Lacivert)";
+            sx.move(sq, ElementPlacement.PLACEAFTER);
+        }
+        LOG.push("kare efekti: derinlik " + POS.sqDepth + " pt, isima " + POS.sqGlow + " pt (" + POS.sqGlowN + " kat, her kat %" + POS.sqGlowOp + ")");
     }
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1
     var fi = importLogo(LOGOS + "FIRST/FIRST logo/Vertical/CMYK/FIRST_VerticalCMYK_reverse.eps", L, true);
