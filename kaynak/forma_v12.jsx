@@ -304,24 +304,33 @@ try {
     var eb = em.geometricBounds;
     if (POS.embDepth || POS.embGlow) logoEffect(em, "ALFA amblem (arka)", POS.embDepth, POS.embGlow);
     var gs = L.groupItems.add(); gs.name = "Arka: sponsorlar", yTop = POS.sponsorTop + DY, dHi = null, dLo = null;
+    // import and size all logos first: the two-logo rows share two columns, each as wide as the widest logo in any
+    // two-logo row, so the columns sit symmetric about the divider and the logos centre in them (user: logos one
+    // under the other centred on each other, side-by-side ones centred on each other)
+    var rows = [], colW = 0;
     for (var r = 0; r < POS.sponsorRows.length; r++) {
         var row = POS.sponsorRows[r], its = [], rh = 0;
         for (var i = 0; i < row.length; i++) {
             var sp = importLogo(LOGOS + row[i][0], L); sp.move(gs, ElementPlacement.PLACEATEND); sp.name = row[i][0].split("/").pop().replace(/\.(pdf|ai)$/, "");
             var fx = tidy(sp); fit(sp, row[i][1], row[i][2], AB, 0); fx += tidy(sp); its.push([sp, fx]);   // again after scaling: points that come closer than 0.001
-            var b = sp.geometricBounds; rh = Math.max(rh, b[1] - b[3]);
+            var b = sp.geometricBounds; rh = Math.max(rh, b[1] - b[3]); if (row.length == 2) colW = Math.max(colW, b[2] - b[0]);
         }
-        var yC = yTop - rh / 2, half = POS.divW / 2 + POS.sponsorPad;
+        rows.push([its, rh]);
+    }
+    var colX = POS.divW / 2 + POS.sponsorPad + colW / 2;   // column centre distance from the axis
+    for (var r = 0; r < rows.length; r++) {
+        var its = rows[r][0], rh = rows[r][1], yC = yTop - rh / 2;
         for (var i = 0; i < its.length; i++) {
-            var sp = its[i][0], b = sp.geometricBounds, w = b[2] - b[0];
-            var cx = its.length == 1 ? AB : (i == 0 ? AB - half - w / 2 : AB + half + w / 2);
+            var sp = its[i][0], b = sp.geometricBounds;
+            var cx = its.length == 1 ? AB : (i == 0 ? AB - colX : AB + colX);
             sp.translate(cx - (b[0] + b[2]) / 2, yC - (b[1] + b[3]) / 2); b = sp.geometricBounds;
-            LOG.push("sponsor " + sp.name + ": " + (b[2] - b[0]).toFixed(1) + " x " + (b[1] - b[3]).toFixed(1) + " pt, merkez y " + (yC - DY).toFixed(1) +
-                ", eksene uzaklik " + (its.length == 1 ? ((b[0] + b[2]) / 2 - AB).toFixed(4) : (i == 0 ? AB - b[2] : b[0] - AB).toFixed(3)) + ", temizlik " + its[i][1]);
+            LOG.push("sponsor " + sp.name + ": " + (b[2] - b[0]).toFixed(1) + " x " + (b[1] - b[3]).toFixed(1) + " pt, merkez " + ((b[0] + b[2]) / 2 - AB).toFixed(4) + " / " + ((b[1] + b[3]) / 2 - DY).toFixed(4) +
+                (its.length == 2 ? ", cizgiye " + (i == 0 ? AB - b[2] : b[0] - AB).toFixed(3) : "") + ", temizlik " + its[i][1]);
         }
         if (its.length == 2) { if (dHi === null) dHi = yTop + POS.divOver; dLo = yTop - rh - POS.divOver; }
         yTop -= rh + POS.sponsorGap;
     }
+    LOG.push("sutun genisligi " + colW.toFixed(2) + ", sutun merkezi eksenden +/-" + colX.toFixed(3));
     if (dHi !== null) { var dv = divider(AB, dHi, dLo, gs), db = dv.geometricBounds;
         LOG.push("ayirici: eksenden " + ((db[0] + db[2]) / 2 - AB).toFixed(4) + ", en " + (db[2] - db[0]).toFixed(2) + ", boy " + (db[1] - db[3]).toFixed(1) + " pt (" + (dHi - DY).toFixed(1) + " / " + (dLo - DY).toFixed(1) + ")"); }
     LOG.push("sponsorlar " + POS.sponsorTop + " / " + (yTop + POS.sponsorGap - DY).toFixed(1) + " (etek " + (back[3] - DY).toFixed(2) + ", amblem alti " + (eb[3] - DY).toFixed(1) + ")");

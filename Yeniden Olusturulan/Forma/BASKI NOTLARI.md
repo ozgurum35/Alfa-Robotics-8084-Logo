@@ -74,7 +74,8 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
     - İstanbul Ticaret Borsası tek başına, eksene ortalı.
     - Boeing | Rockwell Automation.
     - Ümraniye Belediyesi | Çetinkaya.
-  - Yan yana satırların arasında, arka eksende iki satırı boydan boya geçen tek ayırıcı çizgi var: ALFA Açık Mavi, ortası 0,45 pt, uçlara doğru sivrilen. Işıma ve saydamlık yok. Logolar çizgiye eşit uzaklıkta (7,2 pt).
+  - Yan yana satırların arasında, arka eksende iki satırı boydan boya geçen tek ayırıcı çizgi var: ALFA Açık Mavi, ortası 0,45 pt, uçlara doğru sivrilen. Işıma ve saydamlık yok.
+  - Yan yana logolar iki sütunda: sütun merkezleri eksenden ±40 pt (simetrik); alt alta logolar sütunlarında birbirine, yan yana logolar satırlarında dikeyde birbirine ortalı. En geniş logo çizgiden 7,2 pt uzakta.
   - Logolar koyu gövdeye uygun tek renk beyaz sürümlerde; İstanbul Ticaret Borsası 2026'daki gibi beyaz yazı ve açık mavi simge.
   - Sponsorlara efekt verilmedi. Ümraniye Belediyesi kılavuzu gölge, 3B ve kabartmayı açıkça yasaklıyor.
 - Ön gövdede logonun altındaki alan boş.
