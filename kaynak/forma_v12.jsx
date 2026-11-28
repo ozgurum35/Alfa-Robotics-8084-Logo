@@ -16,14 +16,18 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
     depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
-    // back sponsors (user 2026-11-28, from "forma ön 2026.ai"; versions for the dark body): order and widths as in
-    // 2026 x 111/97 (its school-name width -> ours), one column on the back axis under the emblem, equal gaps
-    sponsorTop: -256, sponsorGap: 6, sponsors: [
-        ["Istanbul Ticaret Borsasi/Istanbul Ticaret Borsasi (2026 formasindan).pdf", 112.7],
-        ["Cetinkaya/Cetinkaya - beyaz (seeklogo vektorunden, yalniz marka yazisi).pdf", 79.3],
-        ["Boeing/Boeing - beyaz (2026 vektorunden).pdf", 78.2],
-        ["Rockwell Automation/Rockwell Automation - beyaz (2026 vektorunden).pdf", 69.6],
-        ["Umraniye Belediyesi/Umraniye Belediyesi - yatay beyaz (kurumsal kimlik kilavuzu 1.8).pdf", 55.5]],
+    // back sponsors (user 2026-11-28, from "forma ön 2026.ai"): order and widths as in 2026 x 111/97 (its school-name
+    // width -> ours), one column on the back axis under the emblem, equal gaps; official colour versions on a light
+    // band (user: colour transition only where the logos are, soft, following the column when logos change)
+    sponsorGap: 6, sponsors: [
+        ["Istanbul Ticaret Borsasi/Istanbul Ticaret Borsasi - renkli (2026 vektoru, resmi raster renkleri).pdf", 112.7],
+        ["Cetinkaya/cetinkaya-alisveris-merkezi-seeklogo.ai", 79.3],
+        ["Boeing/Boeing (2026 formasindan).pdf", 78.2],
+        ["Rockwell Automation/Rockwell Automation (2026 formasindan).ai", 69.6],   // .ai: keeps the native gradient (the PDF one comes in as a clip mask)
+        ["Umraniye Belediyesi/Umraniye Belediyesi - yatay renkli (kurumsal kimlik kilavuzu 1.2).pdf", 55.5]],
+    // light band behind the column: full light from the column's top to its bottom plus bandPad, eased (smoothstep)
+    // to the body colour over bandFade above and below; the column starts bandPad + bandFade under the emblem effect
+    bandPad: 6, bandFade: 20, bandTint: 25, bandSteps: 8,   // bandTint: % of ALFA Açık Mavi
     embH: 97, embCY: -191.5, embDepth: 3.6, embGlow: 6,   // back emblem (v11.1); depth + glow as the front logo (user 2026-11-28, option 3)
     sqDepth: 0, sqGlow: 2, sqGlowN: 12, sqGlowOp: 8 };   // squares: light glow (user 2026-11-28 "az da olsa ışıma")
 var LOG = [];
@@ -150,6 +154,32 @@ function paint(it, col, opacity) {  // fill every path of an item (group / compo
 // shape-preserving clean-up (review 2026-11-28): drops stray points (paths under 3 points or ~0 area), merges
 // consecutive points on the same spot (keeping the outgoing handle) and closes paths whose ends meet (PDF / offset
 // imports leave them open with a doubled start point); returns the number of fixes
+function sponsorBand(yHi, yLo, above) {   // light band from yHi to yLo (doc y) on the back body, behind "above"
+    var body = doc.layers.getByName("Gövde").pathItems.getByName("Arka gövde"), bb = body.geometricBounds, H = yHi - yLo;
+    if (yLo < bb[3]) LOG.push("UYARI: renk gecisi etegin altina tasiyor (" + (bb[3] - yLo).toFixed(2) + " pt); sponsor sutunu kisaltilmali");
+    var bodyC = body.fillColor, lightC = new SpotColor(); lightC.spot = doc.spots.getByName("ALFA Açık Mavi"); lightC.tint = POS.bandTint;
+    var a = [84, 74, 50, 60], ls = lightC.spot.color, b = [ls.cyan * POS.bandTint / 100, ls.magenta * POS.bandTint / 100, ls.yellow * POS.bandTint / 100, ls.black * POS.bandTint / 100];
+    if (bodyC.typename == "SpotColor") { var bs = bodyC.spot.color; a = [bs.cyan, bs.magenta, bs.yellow, bs.black]; }
+    var gr = doc.gradients.add(); gr.name = "ALFA Sponsor Alanı Geçişi"; gr.type = GradientType.LINEAR;
+    var f = POS.bandFade / H * 100, n = POS.bandSteps, stops = [];   // positions along the band (0 = one end); symmetric
+    for (var k = 0; k <= n; k++) stops.push([f * k / n, k / n]);
+    for (var k = n; k >= 0; k--) stops.push([100 - f * k / n, k / n]);
+    while (gr.gradientStops.length < stops.length) gr.gradientStops.add();
+    for (var k = 0; k < stops.length; k++) {
+        var st = gr.gradientStops[k], t = stops[k][1], e = t * t * (3 - 2 * t), c;
+        if (t == 0) c = bodyC; else if (t == 1) c = lightC;
+        else { c = new CMYKColor(); c.cyan = a[0] + (b[0] - a[0]) * e; c.magenta = a[1] + (b[1] - a[1]) * e; c.yellow = a[2] + (b[2] - a[2]) * e; c.black = a[3] + (b[3] - a[3]) * e; }
+        st.rampPoint = stops[k][0]; st.midPoint = 50; st.color = c;
+    }
+    var g = L.groupItems.add(); g.name = "Arka: sponsor alanı renk geçişi"; g.move(above, ElementPlacement.PLACEAFTER);
+    var cx = (bb[0] + bb[2]) / 2, r = g.pathItems.rectangle(yHi, cx - H / 2, H, H);   // square: the gradient spans it exactly
+    var gc = new GradientColor(); gc.gradient = gr; r.filled = true; r.fillColor = gc; r.stroked = false;
+    r.rotate(90, false, false, true, false, Transformation.CENTER);   // gradient only: left-right -> bottom-top
+    r.resize((bb[2] - bb[0] + 2) / H * 100, 100, true, false, false, false, 100, Transformation.CENTER);   // shape only, to the body width
+    var cl = body.duplicate(g, ElementPlacement.PLACEATBEGINNING); cl.clipping = true; cl.name = "sponsor alani kirpma"; g.clipped = true;   // ASCII name: Illustrator writes a non-ASCII clip id into the SVG as Latin-1
+    LOG.push("renk gecisi: alan " + (yHi - DY).toFixed(1) + " / " + (yLo - DY).toFixed(1) + ", tam acik " + (yHi - POS.bandFade - DY).toFixed(1) + " / " + (yLo + POS.bandFade - DY).toFixed(1) + ", yumusak gecis " + POS.bandFade + " pt (smoothstep, " + stops.length + " durak), acik renk ALFA Açık Mavi %" + POS.bandTint);
+    return g;
+}
 function tidy(it) {
     var ps = [], fixes = 0;
     var walk = function (g) {
@@ -293,16 +323,19 @@ try {
     em.translate(-EMB_AXIS * POS.embH, 0);   // ink centre = axis - EMB_AXIS * h
     var eb = em.geometricBounds;
     if (POS.embDepth || POS.embGlow) logoEffect(em, "ALFA amblem (arka)", POS.embDepth, POS.embGlow);
-    var gs = L.groupItems.add(); gs.name = "Arka: sponsorlar", yTop = POS.sponsorTop + DY;
+    var colTop = eb[3] - Math.max(POS.embGlow, POS.embDepth) - POS.bandPad - POS.bandFade;   // under the emblem's glow / depth
+    var gs = L.groupItems.add(); gs.name = "Arka: sponsorlar", yTop = colTop;
     for (var i = 0; i < POS.sponsors.length; i++) {
-        var sp = importLogo(LOGOS + POS.sponsors[i][0], L); sp.move(gs, ElementPlacement.PLACEATEND); sp.name = POS.sponsors[i][0].split("/").pop().replace(".pdf", "");
+        var sp = importLogo(LOGOS + POS.sponsors[i][0], L); sp.move(gs, ElementPlacement.PLACEATEND); sp.name = POS.sponsors[i][0].split("/").pop().replace(/\.(pdf|ai)$/, "");
         var fx = tidy(sp);
         fit(sp, POS.sponsors[i][1], 0, AB, 0);
         var sb = sp.geometricBounds; sp.translate(0, yTop - sb[1]); sb = sp.geometricBounds;
         LOG.push("sponsor " + sp.name + ": " + (sb[2] - sb[0]).toFixed(1) + " x " + (sb[1] - sb[3]).toFixed(1) + " pt, ust " + (sb[1] - DY).toFixed(1) + ", eksenden " + ((sb[0] + sb[2]) / 2 - AB).toFixed(4) + ", temizlik " + fx);
         yTop = sb[3] - POS.sponsorGap;
     }
-    LOG.push("sponsor sutunu alt kenari " + (yTop + POS.sponsorGap - DY).toFixed(1) + " (etek -421.75)");
+    var colBot = yTop + POS.sponsorGap;
+    LOG.push("sponsor sutunu " + (colTop - DY).toFixed(1) + " / " + (colBot - DY).toFixed(1) + " (etek " + (back[3] - DY).toFixed(2) + ")");
+    sponsorBand(colTop + POS.bandPad + POS.bandFade, colBot - POS.bandPad - POS.bandFade, gs);
     LOG.push("amblem " + (eb[2] - eb[0]).toFixed(2) + " x " + (eb[1] - eb[3]).toFixed(2) + " pt, kalkan ekseninin eksenden kaymasi " + ((eb[0] + eb[2]) / 2 + EMB_AXIS * POS.embH - AB).toFixed(4) + " (kutu kaymasi " + ((eb[0] + eb[2]) / 2 - AB).toFixed(3) + ")" +
         " pt, yazi ile arasi " + (gbb[3] - eb[1]).toFixed(2) + " pt");
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1

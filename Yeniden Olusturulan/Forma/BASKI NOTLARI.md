@@ -27,6 +27,7 @@ Son güncelleme: 2026-11-28 · Bu dosya formada her değişiklikte güncellenir.
 | ALFA Lacivert | 100 / 82 / 36 / 23 | %241 | Yaka ribanası, kol bantları, logo derinliği |
 | ALFA Açık Mavi | 58 / 4 / 1 / 0 | %63 | Yaka içi, biyeler, ışıma, okul rozeti zemini |
 | ALFA Forma Desen Geçişi | füme lacivert → lacivert (%30) → açık mavi | – | Ön kare deseni |
+| ALFA Sponsor Alanı Geçişi | füme lacivert → ALFA Açık Mavi %25 → füme lacivert (yumuşak, 18 durak) | – | Arkada sponsor logolarının arkası |
 | Okul Kiremit | 28 / 71 / 60 / 17 | %176 | Okul rozeti |
 | Okul Siyah | 0 / 0 / 0 / 100 | %100 | Okul rozeti yazıları |
 | Beyaz | 0 / 0 / 0 / 0 | – | Yazılar, logo, amblem kenarı |
@@ -69,25 +70,27 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
   - Amblemde kalkanın ekseni ortalandı.
   - Amblemde de derinlik ve ışıma var.
   - Amblemin altında, eksene ortalı tek sütunda sponsorlar (yukarıdan aşağı): İstanbul Ticaret Borsası, Çetinkaya, Boeing, Rockwell Automation, Ümraniye Belediyesi. Sıra ve oranlar 2026 formasındaki gibi; aralar eşit (6 pt).
+  - Logolar resmî renklerinde. Arkalarında gövde rengi yalnız logoların olduğu bölgede çok açık ALFA mavisine (%25) yumuşakça geçiyor: tam açık alan sütunun 6 pt üstünden 6 pt altına kadar, iki uçta 20 pt yumuşak geçiş. Geçiş vektör degrade, saydamlık yok.
+  - Geçiş alanı sponsor sütununa bağlı; logo eklenir, çıkarılır ya da yer değişirse kendiliğinden güncellenir.
   - Sponsorlara efekt verilmedi. Ümraniye Belediyesi kılavuzu gölge, 3B ve kabartmayı açıkça yasaklıyor.
 - Ön gövdede logonun altındaki alan boş.
 
 ## Logo kuralları
 
-**Sponsor logolarının sürümleri ve kaynakları** (koyu gövdeye uygun sürümler seçildi):
+**Sponsor logolarının sürümleri ve kaynakları** (resmî renkler, açık zeminde):
 
 | Sponsor | Formadaki sürüm | Kaynak | Durum |
 |---|---|---|---|
-| İstanbul Ticaret Borsası | Beyaz yazı, açık mavi simge | 2026 forma dosyasındaki vektör | Resmî vektör dosyası bulunamadı. Elimizdeki `istib logo-yatay.pdf` raster. Kurumdan istenmeli. |
-| Çetinkaya | Tek renk beyaz, yalnız marka yazısı | seeklogo vektör dosyası (resmî değil) | Resmî sitede yalnız PNG var. Mavisi koyu gövdede zayıf kaldığı için (≈3:1) beyaz yapıldı. 2026'daki ® işareti bu dosyada yok. Resmî vektör ve beyaz kullanım onayı istenmeli. |
-| Boeing | Tek renk beyaz | 2026 forma dosyasındaki vektör | Boeing logosu yalnız yazılı izinle kullanılabilir. Takımın Boeing temsilcisi "Sponsorship Trademark" talebi açmalı; onayda resmî dosyalar ve kılavuz gönderilir. Mavisi gövdede 2,6:1 kaldığı için beyaz kullanıldı. Beyaz kullanım onayla doğrulanmalı. |
-| Rockwell Automation | Tek renk beyaz | 2026 forma dosyasındaki vektör | Resmî medya sayfası otomatik erişime kapalıydı. Kırmızısı gövdede 2,9:1 kaldığı için beyaz kullanıldı. Resmî ters (beyaz) sürüm sponsordan doğrulanmalı. |
-| Ümraniye Belediyesi | Yatay, tek renk beyaz | Resmî kurumsal kimlik kılavuzu (umraniye.bel.tr), bölüm 1.8 "Yatay Siyah/Beyaz Kullanım", vektör | Uygun. Kılavuzun kurumsal olmayan renk zemini için önerdiği diğer seçenek: beyaz daire içinde dikey renkli logo (1.6-D). 2026'daki "kırmızı simge + beyaz yazı" kılavuzda yanlış kullanım (1.12). |
+| İstanbul Ticaret Borsası | Renkli: koyu gri yazı ve simge, açık gri alt satır, açık mavi bayrak | 2026 forma vektörü, renkleri resmî raster logodan (`istib logo-yatay.pdf`) ölçülerek boyandı | Resmî renkli vektör yok. CMYK değerleri tahmini (koyu 0/0/0/90, gri 0/2/2/35, mavi 40/20/0/0); kurumdan doğrulanmalı. Gri alt satır açık zeminde zayıf okunur (resmî logoda da öyle). |
+| Çetinkaya | Renkli, alt satırla ("Ailenizin Alışveriş Merkezi") | seeklogo vektör dosyası (resmî değil) | Resmî sitede yalnız PNG var. Resmî vektör istenmeli. 2026'daki ® işareti bu dosyada yok. |
+| Boeing | Renkli (mavi) | 2026 forma dosyasındaki vektör | Boeing logosu yalnız yazılı izinle kullanılabilir. Takımın Boeing temsilcisi "Sponsorship Trademark" talebi açmalı; onayda resmî dosyalar ve kılavuz gönderilir. |
+| Rockwell Automation | Renkli (simgede degrade) | 2026 forma dosyasındaki vektör | Resmî medya sayfası otomatik erişime kapalıydı. Resmî dosya sponsordan doğrulanmalı. |
+| Ümraniye Belediyesi | Yatay, renkli | Resmî kurumsal kimlik kılavuzu (umraniye.bel.tr), bölüm 1.2, vektör | Uygun (kılavuzun öncelikli kullanımı). |
 
-Firma klasörleri: `Logolar/<Firma>/`. Özgün dosyalar değiştirilmeden saklandı; beyaz sürümler `kaynak/beyaz_surum.jsx` ile üretildi.
+Firma klasörleri: `Logolar/<Firma>/`. Özgün dosyalar değiştirilmeden saklandı. İTB ve Ümraniye renkli sürümleri `kaynak/renkli_surum.jsx` ile üretildi; önceki beyaz sürümler (`kaynak/beyaz_surum.jsx`) de klasörlerde duruyor.
 
 - **FIRST ve Fikret Yüksel Eğitim Vakfı logoları resmî dosyalardır.** Renk, oran ve biçimleri değiştirilmemeli; efekt eklenmemeli.
-- **Açık konu (sponsorlar):** Boeing, Rockwell, Çetinkaya ve İstanbul Ticaret Borsası için resmî vektör dosyaları ve koyu zeminde beyaz kullanım onayı sponsorlardan istenmeli.
+- **Açık konu (sponsorlar):** Boeing, Rockwell, Çetinkaya ve İstanbul Ticaret Borsası için resmî vektör dosyaları sponsorlardan istenmeli; İTB renk değerleri doğrulanmalı.
 - **Açık konu:** FIRST kılavuzu logonun döndürülmemesini söylüyor. Formada kola paralel olsun diye 26,2° döndürüldü. Baskıdan önce kararlaştırılmalı; gerekirse marketing@firstinspires.org'a sorulabilir.
 
 ## Baskıcıya kontrol listesi
@@ -97,4 +100,5 @@ Firma klasörleri: `Logolar/<Firma>/`. Özgün dosyalar değiştirilmeden saklan
 - [ ] Renk provası (özellikle füme lacivert gövde ve açık mavi)
 - [ ] Beden tablosu ve her bedende logo ölçüleri
 - [ ] FIRST logosunun döndürülmesi (açık konu)
-- [ ] Sponsorların resmî dosyaları ve beyaz kullanım onayı (Boeing için yazılı izin)
+- [ ] Sponsorların resmî dosyaları (Boeing için yazılı izin)
+- [ ] Sponsor alanı renk geçişinde bant/basamak oluşmaması (prova)
