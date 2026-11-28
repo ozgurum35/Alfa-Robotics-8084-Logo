@@ -16,7 +16,7 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
     depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
-    embH: 97, embCY: -191.5,   // back emblem (v11.1)
+    embH: 97, embCY: -191.5, embDepth: 3.6, embGlow: 6,   // back emblem (v11.1); depth + glow as the front logo (user 2026-11-28, option 3)
     sqDepth: 0, sqGlow: 2, sqGlowN: 12, sqGlowOp: 8 };   // squares: light glow (user 2026-11-28 "az da olsa ışıma")
 var LOG = [];
 
@@ -193,29 +193,33 @@ try {
     var wm = importLogo(YAZI, L); wm.name = "ALFA 8084 Yazı Logo v11.1 (tek renk beyaz)";
     LOG.push("temizlik: yazi logosu " + tidy(wm));
     fit(wm, POS.wmW, 0, AF, POS.wmCY + DY);
-    if (POS.depth) {
-        // user 2026-11-28 (example 2, ALFA logo only): navy depth (extrusion down-right, light from the top left) and a
-        // clear light-blue glow that follows the letters; all vector: the depth is the union of copies stepped along
-        // the extrusion, the glow is GLOW_N outward offsets of the silhouette, each at a low opacity, stacked
+    // user 2026-11-28 (example 2): navy depth (extrusion down-right, light from the top left) and a clear light-blue
+    // glow that follows the outline; all vector: the depth is the union of copies stepped along the extrusion, the glow
+    // is glowN outward offsets of the silhouette, each at a low opacity, stacked; returns the effect group
+    function logoEffect(it, title, depthD, glowW) {
         doc.activate();   // menu commands act on the active document (the logo sources were opened and closed)
         var navy = new SpotColor(); navy.spot = doc.spots.getByName("ALFA Lacivert"); navy.tint = 100;
         var lb2 = new SpotColor(); lb2.spot = doc.spots.getByName("ALFA Açık Mavi"); lb2.tint = 100;
-        var gd = L.groupItems.add(); gd.name = "ALFA yazı logosu derinlik ve ışıma"; gd.move(wm, ElementPlacement.PLACEAFTER);
-        var gl = gd.groupItems.add(); gl.name = "ışıma";
-        for (var k = POS.glowN; k >= 1; k--) {
-            var o = silhouette(wm, gl, POS.glowW * k / POS.glowN); paint(o, lb2, POS.glowOp); o.name = "ışıma " + k;
+        var gd = L.groupItems.add(); gd.name = title + " derinlik ve ışıma"; gd.move(it, ElementPlacement.PLACEAFTER);
+        if (glowW) {
+            var gl = gd.groupItems.add(); gl.name = "ışıma";
+            for (var k = POS.glowN; k >= 1; k--) {
+                var o = silhouette(it, gl, glowW * k / POS.glowN); paint(o, lb2, POS.glowOp); o.name = "ışıma " + k;
+            }
         }
-        var ex = gd.groupItems.add(); ex.name = "derinlik";
-        var n = Math.round(POS.depthD / 0.1);
-        ex.move(L, ElementPlacement.PLACEATBEGINNING);
-        for (var k = n; k >= 1; k--) { var c = wm.duplicate(ex, ElementPlacement.PLACEATEND); c.translate(POS.depthD * k / n, -POS.depthD * k / n); }
-        doc.selection = null; ex.selected = true;
-        app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
-        ex = doc.selection[0]; ex.name = "derinlik (ALFA Lacivert)"; doc.selection = null; paint(ex, navy);
-        ex.move(gd, ElementPlacement.PLACEATBEGINNING);
-        LOG.push("temizlik: derinlik ve isima " + tidy(gd));
-        LOG.push("derinlik " + POS.depthD + " pt (" + n + " kopya birlesik), isima " + POS.glowN + " kat, " + POS.glowW + " pt, her kat %" + POS.glowOp);
+        var n = Math.round(depthD / 0.1);
+        if (depthD) {
+            var ex = L.groupItems.add(); ex.move(L, ElementPlacement.PLACEATBEGINNING);
+            for (var k = n; k >= 1; k--) { var c = it.duplicate(ex, ElementPlacement.PLACEATEND); c.translate(depthD * k / n, -depthD * k / n); }
+            doc.selection = null; ex.selected = true;
+            app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
+            ex = doc.selection[0]; ex.name = "derinlik (ALFA Lacivert)"; doc.selection = null; paint(ex, navy);
+            ex.move(gd, ElementPlacement.PLACEATBEGINNING);
+        }
+        LOG.push(title + ": temizlik " + tidy(gd) + "; derinlik " + depthD + " pt (" + n + " kopya birlesik), isima " + (glowW ? POS.glowN : 0) + " kat, " + glowW + " pt, her kat %" + POS.glowOp);
+        return gd;
     }
+    if (POS.depth) logoEffect(wm, "ALFA yazı logosu", POS.depthD, POS.glowW);
     if (POS.sqDepth || POS.sqGlow) {
         // trial (user 2026-11-28): the logo's depth / glow on the front squares, inside the pattern clip group, behind the
         // squares; the glow carries the pattern gradient so the bottom row still fades into the body
@@ -280,6 +284,7 @@ try {
     var EMB_AXIS = (220 - (50.7506 + 408.8006) / 2) / (408.6994 - 31.3014);   // shield axis - ink centre, per ink height
     em.translate(-EMB_AXIS * POS.embH, 0);   // ink centre = axis - EMB_AXIS * h
     var eb = em.geometricBounds;
+    if (POS.embDepth || POS.embGlow) logoEffect(em, "ALFA amblem (arka)", POS.embDepth, POS.embGlow);
     LOG.push("amblem " + (eb[2] - eb[0]).toFixed(2) + " x " + (eb[1] - eb[3]).toFixed(2) + " pt, kalkan ekseninin eksenden kaymasi " + ((eb[0] + eb[2]) / 2 + EMB_AXIS * POS.embH - AB).toFixed(4) + " (kutu kaymasi " + ((eb[0] + eb[2]) / 2 - AB).toFixed(3) + ")" +
         " pt, yazi ile arasi " + (gbb[3] - eb[1]).toFixed(2) + " pt");
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1
