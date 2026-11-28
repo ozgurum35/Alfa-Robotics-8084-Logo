@@ -136,6 +136,35 @@ function paint(it, col, opacity) {  // fill every path of an item (group / compo
     for (var i = 0; i < ps.length; i++) { ps[i].filled = true; ps[i].fillColor = col; ps[i].stroked = false; }
     if (opacity !== undefined) it.opacity = opacity;
 }
+// shape-preserving clean-up (review 2026-11-28): drops stray points (paths under 3 points or ~0 area), merges
+// consecutive points on the same spot (keeping the outgoing handle) and closes paths whose ends meet (PDF / offset
+// imports leave them open with a doubled start point); returns the number of fixes
+function tidy(it) {
+    var ps = [], fixes = 0;
+    var walk = function (g) {
+        if (g.typename == "PathItem") { ps.push(g); return; }
+        if (g.typename == "CompoundPathItem") { for (var k = 0; k < g.pathItems.length; k++) ps.push(g.pathItems[k]); return; }
+        if (g.typename == "GroupItem") for (var i = 0; i < g.pageItems.length; i++) if (g.pageItems[i].parent == g) walk(g.pageItems[i]);
+    };
+    walk(it);
+    var same = function (a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 0.001; };
+    for (var i = 0; i < ps.length; i++) {
+        var p = ps[i]; if (p.clipping) continue;
+        for (var k = p.pathPoints.length - 2; k >= 0; k--) {
+            var a = p.pathPoints[k], b = p.pathPoints[k + 1];
+            if (same(a.anchor, b.anchor)) { a.rightDirection = b.rightDirection; b.remove(); fixes++; }
+        }
+        var n = p.pathPoints.length;
+        if (p.closed && n > 3 && same(p.pathPoints[0].anchor, p.pathPoints[n - 1].anchor)) {
+            p.pathPoints[0].leftDirection = p.pathPoints[n - 1].leftDirection; p.pathPoints[n - 1].remove(); fixes++; n--;
+        }
+        if (!p.closed && n > 2 && same(p.pathPoints[0].anchor, p.pathPoints[n - 1].anchor)) {
+            p.pathPoints[0].leftDirection = p.pathPoints[n - 1].leftDirection; p.pathPoints[n - 1].remove(); p.closed = true; fixes++;
+        }
+        if (p.pathPoints.length < 3 || Math.abs(p.area) < 0.01) { p.remove(); fixes++; }
+    }
+    return fixes;
+}
 function fit(it, w, h, cx, cy) {  // uniform scale to width w (or height h) and centre on (cx, cy)
     var g = bnd(it), s = w ? w / (g[2] - g[0]) : h / (g[1] - g[3]);
     it.resize(s * 100, s * 100, true, true, true, true, s * 100, Transformation.CENTER);
@@ -159,6 +188,7 @@ try {
     var wh = new CMYKColor(); wh.cyan = wh.magenta = wh.yellow = wh.black = 0;
     var fl = turkFlag(L, AF + POS.dx, POS.cy + DY, POS.G, sc, wh, true); fl.name = "Türk bayrağı (daire)";
     var wm = importLogo(YAZI, L); wm.name = "ALFA 8084 Yazı Logo v11.1 (tek renk beyaz)";
+    LOG.push("temizlik: yazi logosu " + tidy(wm));
     fit(wm, POS.wmW, 0, AF, POS.wmCY + DY);
     if (POS.depth) {
         // user 2026-11-28 (example 2, ALFA logo only): navy depth (extrusion down-right, light from the top left) and a
@@ -180,6 +210,7 @@ try {
         app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
         ex = doc.selection[0]; ex.name = "derinlik (ALFA Lacivert)"; doc.selection = null; paint(ex, navy);
         ex.move(gd, ElementPlacement.PLACEATBEGINNING);
+        LOG.push("temizlik: derinlik ve isima " + tidy(gd));
         LOG.push("derinlik " + POS.depthD + " pt (" + n + " kopya birlesik), isima " + POS.glowN + " kat, " + POS.glowW + " pt, her kat %" + POS.glowOp);
     }
     if (POS.sqDepth || POS.sqGlow) {
@@ -222,6 +253,7 @@ try {
     var fy = importSvg(LOGOS + "Fikret Yuksel Egitim Vakfi/Fikret Yüksel Eğitim Vakfı/SVG/Dikey/EV D Renk Simge Beyaz Metin.svg", L,
         { "febe40": [0, 27, 85, 0], "622b7f": [75, 100, 13, 3], "384a9f": [91, 82, 1, 0], "ffffff": [0, 0, 0, 0] });
     fy.name = "Fikret Yüksel Eğitim Vakfı - Dikey, Renkli simge beyaz metin";
+    LOG.push("temizlik (gorunum degismez): FIRST " + tidy(fi) + ", FYEV " + tidy(fy));
     // both at the same place along the sleeve (mirror symmetry): the middle of the range where both logos fit
     var TILT = Math.atan2(ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]) * 180 / Math.PI;   // sleeve axis from vertical
     LOG.push("kol egimi " + TILT.toFixed(3) + " derece");
