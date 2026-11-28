@@ -12,7 +12,7 @@ var LOGOS = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // user 2026-11-28: badge / flag (2024 diameter G) centred on the 2nd square column, 3rd row (school on the wearer's
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
-var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44 };
+var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75 };
 var LOG = [];
 
 function bnd(it) { return it.geometricBounds; }
@@ -83,9 +83,12 @@ var FC = [-35.5632, -197.0172], FRAD = 97.727, PX = 94.57;   // PX: side seam, w
 // the cuff piping is level, so the logo stands upright), goes where its smallest clearance (from its corners to the
 // outer sleeve edge or the shoulder round, the cuff band and the side seam, so it stays off the chest pattern) is
 // largest
-function sleeveSpot(w, h, fixY) {  // fixY: centre height given, only x is searched
+function sleeveSpot(w, h, fixT) {
+    // centred on the sleeve centre line (user 2026-11-28: FIRST was off-centre); along the line it fits (clearance
+    // >= 0) over [lo, hi]; the centre goes to the middle of that range, or to fixT (shared by both sleeves)
     var ud = [ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]], l = Math.sqrt(ud[0] * ud[0] + ud[1] * ud[1]);
     ud = [ud[0] / l, ud[1] / l]; var nr = [-ud[1], ud[0]];
+    function at(t) { return [CUFF_I[0] + nr[0] * SLEEVE_W / 2 + ud[0] * t, CUFF_I[1] + nr[1] * SLEEVE_W / 2 + ud[1] * t]; }
     function clear(cx, cy) {
         var m = 1e9;
         for (var k = 0; k < 4; k++) {
@@ -93,18 +96,17 @@ function sleeveSpot(w, h, fixY) {  // fixY: centre height given, only x is searc
             var px = cx + a * -nr[0] + b * ud[0], py = cy + a * -nr[1] + b * ud[1], qx = px - CUFF_I[0], qy = py - CUFF_I[1];
             var sv = qx * nr[0] + qy * nr[1], tv = qx * ud[0] + qy * ud[1];
             var edge = py > E1[1] ? FRAD - Math.sqrt((px - FC[0]) * (px - FC[0]) + (py - FC[1]) * (py - FC[1])) : SLEEVE_W - sv;
-            m = Math.min(m, edge, tv - T, -PX - px);
+            m = Math.min(m, edge, sv, tv - T, -PX - px);
         }
         return m;
     }
-    var best = [0, 0, -1e9];
-    for (var step = 2, x0 = -170, x1 = -90, y0 = -260, y1 = -140; step >= 0.05; step /= 4) {
-        if (fixY !== undefined) { y0 = y1 = fixY; }
-        for (var x = x0; x <= x1; x += step) for (var y = y0; y <= y1; y += step) { var c = clear(x, y); if (c > best[2]) best = [x, y, c]; }
-        x0 = best[0] - 2 * step; x1 = best[0] + 2 * step; y0 = best[1] - 2 * step; y1 = best[1] + 2 * step;
-    }
-    if (best[2] <= 0) throw new Error("logo kola sığmıyor: " + w.toFixed(1) + " x " + h.toFixed(1));
-    return best;
+    var lo = null, hi = null;
+    for (var t = T; t <= 160; t += 0.05) { var c = at(t); if (clear(c[0], c[1]) >= 0) { if (lo === null) lo = t; hi = t; } else if (lo !== null) break; }
+    if (lo === null) throw new Error("logo kola sığmıyor: " + w.toFixed(1) + " x " + h.toFixed(1));
+    var tm = fixT !== undefined ? fixT : (lo + hi) / 2;
+    if (tm < lo || tm > hi) throw new Error("ortak konum " + tm.toFixed(2) + " bu logonun araligi disinda: " + lo.toFixed(2) + " - " + hi.toFixed(2));
+    var c = at(tm);
+    return [c[0], c[1], clear(c[0], c[1]), lo, hi, tm];
 }
 function fit(it, w, h, cx, cy) {  // uniform scale to width w (or height h) and centre on (cx, cy)
     var g = bnd(it), s = w ? w / (g[2] - g[0]) : h / (g[1] - g[3]);
@@ -136,17 +138,35 @@ try {
     var fy = importSvg(LOGOS + "Fikret Yuksel Egitim Vakfi/Fikret Yüksel Eğitim Vakfı/SVG/Dikey/EV D Renk Simge Beyaz Metin.svg", L,
         { "febe40": [0, 27, 85, 0], "622b7f": [75, 100, 13, 3], "384a9f": [91, 82, 1, 0], "ffffff": [0, 0, 0, 0] });
     fy.name = "Fikret Yüksel Eğitim Vakfı - Dikey, Renkli simge beyaz metin";
-    // each logo's best spot, then both at the mean height (mirror symmetry), x searched again at that height
+    // both at the same place along the sleeve (mirror symmetry): the middle of the range where both logos fit
     var TILT = Math.atan2(ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]) * 180 / Math.PI;   // sleeve axis from vertical
     LOG.push("kol egimi " + TILT.toFixed(3) + " derece");
     var sl = [[fi, POS.firstH], [fy, POS.fyevH]], ys = 0;
-    for (var i = 0; i < 2; i++) { var g = bnd(sl[i][0]); sl[i].push((g[2] - g[0]) * sl[i][1] / (g[1] - g[3])); ys += sleeveSpot(sl[i][2], sl[i][1])[1] / 2; }
+    var lo = -1e9, hi = 1e9;
+    for (var i = 0; i < 2; i++) { var g = bnd(sl[i][0]); sl[i].push((g[2] - g[0]) * sl[i][1] / (g[1] - g[3])); var r = sleeveSpot(sl[i][2], sl[i][1]); lo = Math.max(lo, r[3]); hi = Math.min(hi, r[4]); }
+    ys = (lo + hi) / 2;   // middle of the range where both fit
     for (var i = 0; i < 2; i++) {
         var it = sl[i][0], h = sl[i][1], w = sl[i][2];
         var sp = sleeveSpot(w, h, ys), sx = i == 0 ? sp[0] : -sp[0];
         fit(it, 0, h, AF + sx, sp[1] + DY);
         it.rotate((i == 0 ? -1 : 1) * TILT, true, true, true, true, Transformation.CENTER);
-        LOG.push(it.name + ": " + w.toFixed(2) + " x " + h + " pt, en dar bosluk " + sp[2].toFixed(2) + " pt, merkez " + sx.toFixed(2) + " / " + sp[1].toFixed(2));
+        LOG.push(it.name + ": " + w.toFixed(2) + " x " + h + " pt, kol boyunca sigdigi aralik " + sp[3].toFixed(2) + " - " + sp[4].toFixed(2) + ", konum " + sp[5].toFixed(2) + ", en dar bosluk " + sp[2].toFixed(2) + " pt, merkez " + sx.toFixed(2) + " / " + sp[1].toFixed(2));
+    }
+    if (POS.glow) {   // trial (user 2026-11-28): soft ALFA light blue glow behind every logo, clipped to the front body
+        var Lg = doc.layers.add(); Lg.name = "Logo ışıması"; Lg.move(L, ElementPlacement.PLACEAFTER);
+        var gr = doc.gradients.add(); gr.name = "ALFA Logo Işıması"; gr.type = GradientType.RADIAL;
+        var lb = new SpotColor(); lb.spot = doc.spots.getByName("ALFA Açık Mavi"); lb.tint = 100;
+        gr.gradientStops[0].rampPoint = 0; gr.gradientStops[0].color = lb; gr.gradientStops[0].opacity = POS.glowOpacity;
+        gr.gradientStops[1].rampPoint = 100; gr.gradientStops[1].color = lb; gr.gradientStops[1].opacity = 0;
+        var gg = Lg.groupItems.add(); gg.name = "Işımalar (ön gövdeye kırpılı)";
+        var its = [okul, fl, wm, fi, fy];
+        for (var i = 0; i < its.length; i++) {
+            var g = bnd(its[i]), cx = (g[0] + g[2]) / 2, cy = (g[1] + g[3]) / 2, r = POS.glowR * Math.max(g[2] - g[0], g[1] - g[3]);
+            var c = gg.pathItems.ellipse(cy + r, cx - r, 2 * r, 2 * r); c.stroked = false; c.filled = true;
+            var gc = new GradientColor(); gc.gradient = gr; c.fillColor = gc; c.name = "ışıma " + its[i].name;
+        }
+        var mask = doc.layers.getByName("Gövde").pathItems.getByName("Ön gövde").duplicate(gg, ElementPlacement.PLACEATBEGINNING);
+        mask.name = "kırpma: ön gövde"; gg.clipped = true;
     }
     LOG.push("on eksen " + AF.toFixed(3) + ", dikey kayma " + DY.toFixed(3));
     LOG.push("okul " + bnd(okul).join(", ") + " | bayrak " + bnd(fl).join(", ") + " | yazi " + bnd(wm).join(", "));
