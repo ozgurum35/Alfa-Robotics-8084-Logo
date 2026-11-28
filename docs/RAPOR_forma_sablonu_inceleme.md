@@ -122,4 +122,4 @@ Dokunma hedefi, gezinme, formlar, performans, animasyon, duyarlı yerleşim, oda
 | 1. Alt sıraların kaybolması | Kaybolma etkisi istendi; "geç kaybolma" uygulandı: lacivert %30'da, üst üç sıra mavi, yalnız alt sıra gövdeye karışır |
 | 2. Lacivert bantlar | Logo laciverti kalır; bantları açık mavi çizgi belirginleştirir |
 | 3. İki açık mavi | Camgöbeği kaldırıldı; yaka içi ve tüm çizgiler ALFA Açık Mavi |
-| 4. Logo yerleşimi | Logolar eklenirken karar verilecek |
+| 4. Logo yerleşimi | Forma v12: beyaz ALFA yazısı desenin altındaki koyu zeminde (138,6 pt); okul rozeti ve bayrak 3. sıranın (lacivert) 2. sütun karelerine ortalı |
