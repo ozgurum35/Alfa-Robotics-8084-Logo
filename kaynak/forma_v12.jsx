@@ -21,7 +21,7 @@ var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH
     // two-logo row a glowing divider stands on the back axis and the logos sit sponsorPad from it, centred on the row.
     // Each logo: [file, width, height] (one of them 0).
     sponsorTop: -251, sponsorGap: 9, sponsorPad: 7, sponsorRows: [
-        [["Istanbul Ticaret Borsasi/Istanbul Ticaret Borsasi (2026 formasindan).pdf", 125, 0]],
+        [["Istanbul Ticaret Borsasi/Istanbul Ticaret Borsasi - beyaz (2026 vektorunden).pdf", 125, 0]],
         [["Boeing/Boeing - beyaz (2026 vektorunden).pdf", 0, 15], ["Rockwell Automation/Rockwell Automation - beyaz (2026 vektorunden).pdf", 0, 15]],
         [["Umraniye Belediyesi/Umraniye Belediyesi - yatay beyaz (kurumsal kimlik kilavuzu 1.8).pdf", 0, 22], ["Cetinkaya/Cetinkaya - beyaz (seeklogo vektorunden, yalniz marka yazisi).pdf", 0, 13]]],
     // divider (user: one line, thin and elegant): one ALFA Açık Mavi hairline through all two-logo rows, divW wide

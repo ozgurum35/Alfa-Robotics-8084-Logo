@@ -1,6 +1,6 @@
 # ALFA 8084 Forma v12 – Vektör, Simetri ve UI/UX İncelemesi
 
-Tarih: 2026-11-28 (son hal: arka sponsorlar satır düzeninde, commit `b5ccbad`) · Dosyalar: `Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12.ai / .pdf / .svg` · Üreten betik: `kaynak/forma_v12.jsx` (şablon: `kaynak/forma_sablon.jsx`)
+Tarih: 2026-11-28 (son hal: arka sponsorlar satır düzeninde, İTB tek renk beyaz) · Dosyalar: `Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12.ai / .pdf / .svg` · Üreten betik: `kaynak/forma_v12.jsx` (şablon: `kaynak/forma_sablon.jsx`)
 
 ## Özet
 
@@ -71,7 +71,6 @@ Sponsor grubunun sınır kutusu eksenden 0,146 pt sola kayık görünür. Bu hat
 | Renk çifti | Oran | Değerlendirme |
 |---|---|---|
 | Beyaz logolar ve yazılar / gövde (#1E2636) | 15,15:1 | Çok iyi |
-| İTB simgesindeki açık mavi / gövde | 6,19:1 | İyi |
 | Arka ayırıcı çizgi (ortası) / gövde | 7,46:1 | İyi; uçlarda çizgi sivrildiği için doğal olarak azalır |
 | Beyaz logo / ön ışımanın en yoğun yeri | 4,01:1 | İyi (büyük grafik ≥ 3:1) |
 | Okul rozeti açık mavisi / 3. sıra karesi | 4,89:1 | İyi |
@@ -84,11 +83,11 @@ Sponsor grubunun sınır kutusu eksenden 0,146 pt sola kayık görünür. Bu hat
    - Arka: okul adı → amblem (en büyük, tek efektli öğe) → İTB (125 pt) → yan yana sponsorlar (65 pt sütunlar). Boyutlar düzenli küçülüyor; sponsorların hiçbiri amblemle yarışmıyor.
 2. **Hizalama ve tutarlılık (`consistency`) – uygun, bir küçük nokta.**
    - Arka bir ızgaraya oturuyor: tek eksen, iki simetrik sütun, eşit satır aralıkları (9 pt), eşit çizgi mesafesi.
-   - Sponsorların dördü tek renk beyaz; İTB ise beyaz + açık mavi. Bu açık mavi (#45B2D4) ALFA Açık Mavi'ye (#55C2EE) çok yakın ama aynı değil. Şablon raporunda kaldırılan "birbirine çok yakın iki açık mavi" durumu arkada küçük ölçekte yeniden oluşuyor. Öneri A'ya bakın.
+   - İncelemede İTB'nin açık mavisi (#45B2D4) ALFA Açık Mavi'ye (#55C2EE) çok yakın ama farklı bulundu. Öneri A uygulandı: İTB de tek renk beyaz; beş sponsor aynı dilde.
 3. **Boşluk dengesi (`whitespace-balance`) – zayıf nokta.**
    - Arkada içerik −330 pt'de bitiyor; etek −422 pt. Alttaki ~92 pt (gerçekte ~25 cm) boş koyu alan, üstteki dolu kısımla dengesiz; arka "üstten ağır" duruyor. Öneri B'ye bakın.
 4. **Efekt kullanımı – uygun.** Skill'in Dark Mode stili ışımayı "az ve seçici" önerir. Formada ışıma yalnız iki odakta (ön logo, arka amblem) ve karelerde hafifçe var; sponsorlara ve ayırıcıya efekt verilmedi. FIRST, FYEV ve Ümraniye Bld. kılavuzları efekti yasaklıyor.
-5. **Anlamsal renk adları (`color-semantic`) – uygun.** Formanın kendi renkleri adlandırılmış örnek. İTB'nin açık mavisi ve FIRST'ün Cool Gray'i logoların kendi renkleri; dokunulmadı.
+5. **Anlamsal renk adları (`color-semantic`) – uygun.** Formanın kendi renkleri adlandırılmış örnek. FIRST'ün Cool Gray'i logonun kendi rengi; dokunulmadı.
 
 ## 4. Ön düzen önerileri
 
@@ -100,16 +99,16 @@ Sponsor grubunun sınır kutusu eksenden 0,146 pt sola kayık görünür. Bu hat
 
 ## 5. Arka düzen önerileri
 
-**Öneri A (önerim): İTB logosu da tek renk beyaz olsun.**
+**Öneri A (önerim) – uygulandı: İTB logosu da tek renk beyaz.**
 - Beş sponsor aynı dilde olur; arkada beyaz dışında tek renk ALFA'nın kendi açık mavisi kalır (amblem, ışıma, ayırıcı).
 - Yakın ama farklı iki açık mavi sorunu ortadan kalkar.
 - Kurumların logolarının koyu zeminde tek renk beyaz kullanımı yaygın kabul görür; yine de İTB'den onay alınmalı. Elimizdeki iki renkli sürüm de resmî dosya değil, 2026 formasından.
 
-**Öneri B: Alttaki boşluk için karar.**
+**Öneri B: Alttaki boşluk için karar.** *(Uygulanmadı.)*
 - İsim/numara gelecekse alan onlar için uygun; olduğu gibi kalsın.
 - Gelmeyecekse: İTB yerinde kalsın (kullanıcı onu yukarı aldırdı), satır aralıkları 9 → 14 pt ve İTB ile çiftler arası biraz açılsın. Böylece blok aşağı doğru yayılır, alt boşluk ~70 pt'ye iner ve sponsorlar daha rahat okunur.
 
-**Öneri C (düşük öncelik): Ayırıcı çizginin uzaktan görünürlüğü.**
+**Öneri C (düşük öncelik): Ayırıcı çizginin uzaktan görünürlüğü.** *(Uygulanmadı.)*
 - Ortası 0,45 pt, gerçekte ~1,2 mm. Yakından zarif, ancak 3–5 m'den neredeyse görünmez olur. Bu bilinçli bir "zarif" seçim; görünür olması istenirse 0,6–0,7 pt yeterli.
 
 ## 6. Uygulanmayan skill kuralları
@@ -122,4 +121,5 @@ Dokunma hedefi, gezinme, formlar, animasyon, performans, duyarlı yerleşim, oda
 |---|---|
 | Bayrağa kenar | Eklenmeyecek (kenar kontrastı 2,31:1 bilinerek) |
 | Arka sponsorlar | Beyaz sürümler; İTB üstte büyük, altında Boeing \| Rockwell ve Ümraniye Bld. \| Çetinkaya; tek ince ayırıcı; alt alta ve yan yana ortalı. Renkli sürümler, beyaz panel, etek bloğu ve renk geçişi denendi, seçilmedi. |
+| İTB rengi | Tek renk beyaz (öneri A); B ve C uygulanmadı |
 | Üretim yöntemi | Forma her değişiklikte betikle baştan üretilir |

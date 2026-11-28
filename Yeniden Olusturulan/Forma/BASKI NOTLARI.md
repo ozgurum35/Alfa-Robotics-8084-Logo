@@ -76,7 +76,7 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
     - Ümraniye Belediyesi | Çetinkaya.
   - Yan yana satırların arasında, arka eksende iki satırı boydan boya geçen tek ayırıcı çizgi var: ALFA Açık Mavi, ortası 0,45 pt, uçlara doğru sivrilen. Işıma ve saydamlık yok.
   - Yan yana logolar iki sütunda: sütun merkezleri eksenden ±40 pt (simetrik); alt alta logolar sütunlarında birbirine, yan yana logolar satırlarında dikeyde birbirine ortalı. En geniş logo çizgiden 7,2 pt uzakta.
-  - Logolar koyu gövdeye uygun tek renk beyaz sürümlerde; İstanbul Ticaret Borsası 2026'daki gibi beyaz yazı ve açık mavi simge.
+  - Beş sponsor logosu da koyu gövdeye uygun tek renk beyaz sürümde. Arkada beyaz dışında tek renk ALFA Açık Mavi (amblem, ışıma, ayırıcı).
   - Sponsorlara efekt verilmedi. Ümraniye Belediyesi kılavuzu gölge, 3B ve kabartmayı açıkça yasaklıyor.
 - Ön gövdede logonun altındaki alan boş.
 
@@ -86,7 +86,7 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
 
 | Sponsor | Formadaki sürüm | Kaynak | Durum |
 |---|---|---|---|
-| İstanbul Ticaret Borsası | Beyaz yazı, açık mavi simge | 2026 forma dosyasındaki vektör | Resmî vektör dosyası bulunamadı. Elimizdeki `istib logo-yatay.pdf` raster. Kurumdan istenmeli. |
+| İstanbul Ticaret Borsası | Tek renk beyaz | 2026 forma dosyasındaki vektör | Resmî vektör dosyası bulunamadı. Elimizdeki `istib logo-yatay.pdf` raster. 2026'daki açık mavi simge, ALFA Açık Mavi'ye çok yakın ama farklı olduğundan beyaz yapıldı. Resmî vektör ve beyaz kullanım onayı kurumdan istenmeli. |
 | Çetinkaya | Tek renk beyaz, yalnız marka yazısı | seeklogo vektör dosyası (resmî değil) | Resmî sitede yalnız PNG var. Mavisi koyu gövdede zayıf kaldığı için (≈3:1) beyaz yapıldı. 2026'daki ® işareti bu dosyada yok. Resmî vektör ve beyaz kullanım onayı istenmeli. |
 | Boeing | Tek renk beyaz | 2026 forma dosyasındaki vektör | Boeing logosu yalnız yazılı izinle kullanılabilir. Takımın Boeing temsilcisi "Sponsorship Trademark" talebi açmalı; onayda resmî dosyalar ve kılavuz gönderilir. Mavisi gövdede 2,6:1 kaldığı için beyaz kullanıldı. |
 | Rockwell Automation | Tek renk beyaz | 2026 forma dosyasındaki vektör | Resmî medya sayfası otomatik erişime kapalıydı. Kırmızısı gövdede 2,9:1 kaldığı için beyaz kullanıldı. Resmî ters (beyaz) sürüm sponsordan doğrulanmalı. |
