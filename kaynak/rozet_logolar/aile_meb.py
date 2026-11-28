@@ -49,11 +49,16 @@ def mono(svg):
 def veri():
     art = T.build("meb")
     sp = os.path.join(T.TMP, "meb.svg"); T.svg(art, sp)
+    plain = T.Art(art.name)                              # one colour (user): no glow, depth or faded tracks
+    plain.groups = [dict(g, items=[i for i in g["items"] if "erinlik" not in i["name"]]) for g in art.groups
+                    if g["name"] not in ("Kurt ışıma", "Devre")]
+    msp = os.path.join(T.TMP, "meb_sade.svg"); T.svg(plain, msp)
+    pack = lambda g: {"name": g["name"], "items": [{"name": i["name"], "color": i["color"], "subs": [compact(s) for s in i["subs"]]}
+                                                  for i in g["items"]]}
     used = {it["color"] for g in art.groups for it in g["items"]}
     D = {"R0": T.R0, "colors": {k: {"rgb": T.COL[k][0], "cmyk": T.COL[k][1]} for k in T.COL if k in used},
-         "groups": [{"name": g["name"], "items": [{"name": i["name"], "color": i["color"], "subs": [compact(s) for s in i["subs"]]}
-                                                  for i in g["items"]]} for g in art.groups],
-         "mono": mono(sp)}
+         "groups": [pack(g) for g in art.groups], "rozetDevre": pack(art.rozet_devre),
+         "mono": mono(msp)}
     f = os.path.join(T.TMP, "aile_meb_data.jsx")
     open(f, "w", encoding="utf-8-sig").write("var D = " + json.dumps(D, ensure_ascii=False) + ";\n")
     print("veri %.1f MB" % (os.path.getsize(f) / 1e6))

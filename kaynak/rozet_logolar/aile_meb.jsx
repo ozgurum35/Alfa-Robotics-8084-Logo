@@ -98,6 +98,12 @@ function family(d, kind, cmyk) {
     back(d, edge, dark ? "ALFA Lacivert" : "Beyaz", R * MARGIN, cmyk);
     save(d, "Logo Kare/" + kind, "ALFA 202502 - Logo Kare - " + kind, cmyk);
 }
+// the circuit layer drawn anew: the badge sheet has thicker tracks (1.8 pt)
+function badgeTracks(d, cmyk) {
+    var L = d.layers.getByName("Devre"), I = DATA.rozetDevre.items;
+    L.pageItems.removeAll();
+    for (var i = 0; i < I.length; i++) addItem(L, I[i].name, I[i].subs, color(I[i].color, cmyk));
+}
 // badge print sheet, layout of kaynak/rozet.jsx: 6 badges, 70 mm cut circle, logo 52 mm (white edge included)
 function sheet(src, dark, cmyk) {
     back(src, dark, null, DATA.R0, cmyk);
@@ -145,7 +151,7 @@ try {
     DATA = load(); log("veri okundu");
     for (var m = 0; m < 2; m++) {
         var cm = m == 1, d = drawColor(cm); log("cizildi " + (cm ? "CMYK" : "RGB"));
-        family(d, "Renkli", cm); family(d, "Koyu zemin", cm); sheet(d, false, cm); sheet(d, true, cm); closeDoc(d);
+        family(d, "Renkli", cm); family(d, "Koyu zemin", cm); badgeTracks(d, cm); sheet(d, false, cm); sheet(d, true, cm); closeDoc(d);
         var w = ["lacivert", "beyaz"];
         for (var t = 0; t < 2; t++) { d = drawMono(w[t], cm); family(d, "Tek renk " + w[t], cm); closeDoc(d); }
     }

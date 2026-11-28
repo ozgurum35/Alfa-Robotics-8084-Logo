@@ -211,6 +211,110 @@ def v1b(art, ws, wx, wy, rw, rx, ry, seed=11):
     move_group_last(art, "Yazı")
 
 
+def tracks_even(art, sources, hidden, blocked, n, seed, rlim, w=2.8, gap=7.0, pad=(4.8, 2.2), col=SKY, gname="Devre", alt=None):
+    """As tracks(), spread evenly (user 2026-11-29): of many candidate tracks the one whose pad lies farthest from
+    everything already drawn is laid next."""
+    rnd = random.Random(seed)
+    g = art.group(gname)
+    D8 = [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in range(0, 360, 45)]
+    def inside(M, P):
+        P = np.asarray(P); u = ((P[:, 0] + R0) * RES).astype(int); v = ((R0 - P[:, 1]) * RES).astype(int)
+        return M[np.clip(v, 0, n_px - 1), np.clip(u, 0, n_px - 1)]
+    cand = []
+    for _ in range(n * 600):
+        sx, sy = rnd.choice(sources); k = rnd.randrange(8); d1 = D8[k]
+        ts = np.arange(0, 400.0); line = np.c_[sx + d1[0] * ts, sy + d1[1] * ts]
+        out = np.nonzero(~inside(hidden, line))[0]
+        if not len(out):
+            continue
+        a = out[0] + rnd.uniform(18, 110); b = rnd.uniform(26, 130); d2 = D8[(k + rnd.choice((-1, 1))) % 8]
+        p1 = (sx + d1[0] * a, sy + d1[1] * a); p2 = (p1[0] + d2[0] * b, p1[1] + d2[1] * b)
+        if math.hypot(*p2) > rlim - pad[0]:
+            continue
+        S = np.array(devre.sample([(sx, sy), p1, p2], 1.0)); vis = S[int(out[0]):]
+        q = np.linspace(0, 2 * math.pi, 24); r = pad[0] + gap
+        rng = np.c_[p2[0] + r * np.cos(q), p2[1] + r * np.sin(q)]
+        if inside(hidden, vis[3:]).any() or inside(blocked, vis).any() or inside(blocked, rng).any() or inside(hidden, rng).any():
+            continue
+        if np.hypot(*vis.T).max() > rlim:
+            continue
+        cand.append(([(sx, sy), p1, p2], vis))
+    dpad = np.full(len(cand), 1e9); alive = np.ones(len(cand), bool); count = 0
+    length = np.array([0.12 * len(c[1]) for c in cand]); need = pad[0] + gap
+    for _ in range(n):
+        if not alive.any() or dpad[alive].max() < 16:
+            break
+        i = int(np.where(alive, np.minimum(dpad, 90) + length, -1).argmax()); pts, vis = cand[i]; p2 = pts[2]
+        Art.item(g, "Hat", col, [ccw(poly(devre.thick(devre.trim_end(pts, pad[1] + 0.6), w)))])
+        Art.item(g, "Ped", col, [ccw(circle(p2[0], p2[1], pad[0])), cw(circle(p2[0], p2[1], pad[1]))])
+        if alt:                                          # the same track, thicker: the badge sheet's version
+            aw, ap, ag = alt
+            Art.item(ag, "Hat", col, [ccw(poly(devre.thick(devre.trim_end(pts, ap[1] + 0.6), aw)))])
+            Art.item(ag, "Ped", col, [ccw(circle(p2[0], p2[1], ap[0])), cw(circle(p2[0], p2[1], ap[1]))])
+        count += 1; alive[i] = False; V = np.vstack([vis[::2], vis[-1:]])
+        for j in np.nonzero(alive)[0]:
+            W = np.vstack([cand[j][1][::2], cand[j][1][-1:]])
+            d = np.hypot(W[:, None, 0] - V[None, :, 0], W[:, None, 1] - V[None, :, 1])
+            dpad[j] = min(dpad[j], d[-1].min())
+            if d.min() < w + gap or d[-1].min() < need + w / 2 or d[:, -1].min() < need + w / 2 or d[-1, -1] < 2 * pad[0] + gap:
+                alive[j] = False
+    print("    devre: %d aday, %d hat" % (len(cand), count))
+
+
+def v1c(art, ws, wx, wy, rw, rx, ry, seed=11, edge=SKY, border=3.0):
+    """v1b improved (user 2026-11-29, items 1 3 4 5): balanced layout, even and thicker tracks, one border for the
+    wolf and the robot."""
+    disc(art)
+    ring(art, 291, 4, SKY)
+    gl, _ = T.title("ALFA 202502", 34.0, 240.0, 0.05)
+    tp = put_title(art, gl)
+    wb = kurt.border_polygon(ws, wx, wy); place = robot_place(rw, rx, ry); sil = robot_sil_polys(place)
+    wm, rm = T.halo_of(fill_mask([wb]), RES, border)[0], T.halo_of(fill_mask(sil), RES, border)[0]
+    hid = wm | rm
+    tm = fill_mask(tp, grow=8); ang = np.degrees(np.arctan2(GX, GY)); hr = np.hypot(GX, GY)   # no track between letters
+    blocked = tm | rim_mask(282) | ((hr > hr[tm].min()) & (ang > ang[tm].min()) & (ang < ang[tm].max()))
+    tracks_even(art, sample_inside(wb, 22) + sample_inside_polys(sil, 22), hid, blocked, 40, seed, rlim=278)
+    wolf(art, ws, wx, wy)
+    res = 4.0; n = int(2 * R0 * res); im = Image.new("L", (n, n), 0)
+    kd = ImageDraw.Draw(im)                              # the whole head: some tufts reach past its border
+    for g in art.groups:
+        for it in g["items"] if g["name"] == "Kurt" else []:
+            for s in it["subs"]:
+                kd.polygon([((x + R0) * res, (R0 - y) * res) for x, y in T.flat(s, 12)], fill=255)
+    head = np.asarray(im) > 0
+    halo = max(T.halo_of(head, res, border, 4)[1], key=len)
+    import kurt_kaynak as KK                             # sky again where the silhouette has gaps inside the border
+    core = KK.blur(head.astype(float), border * res * 0.7) > 0.88
+    core = T.halo_of(core, res, 0.25, 4)[1]
+    for g in art.groups:
+        for it in g["items"]:
+            if g["name"] == "Kurt" and it["name"] == "Kenar":
+                it["subs"] = [ccw(poly(halo))]; it["color"] = edge; it["sym"] = None
+                if edge != SKY:
+                    Art.item(g, "Kurt altı", SKY, [ccw(poly(max(core, key=len)))])
+                    g["items"].insert(g["items"].index(it) + 1, g["items"].pop())
+                break
+    T.step_robot(art, place, 4.0, border, edge, smooth=4)
+    if edge != WHITE:                                        # white stays behind the robot's holes
+        g = [g for g in art.groups if g["name"] == "Robot"][0]
+        Art.item(g, "Robot altı", WHITE, [ccw(poly([tuple(q) for q in P])) for P in sil])
+        k = [i for i, it in enumerate(g["items"]) if it["name"] == "Robot kenarı"][0]
+        g["items"].insert(k + 1, g["items"].pop())
+    move_group_last(art, "Yazı")
+    def edgept(M):
+        return np.argwhere(M & ~(np.roll(M, 1, 0) & np.roll(M, -1, 0) & np.roll(M, 1, 1) & np.roll(M, -1, 1))) / RES
+    def gapmin(A, B):
+        return min(float(np.hypot(B[:, None, 0] - A[None, i:i + 200, 0], B[:, None, 1] - A[None, i:i + 200, 1]).min())
+                   for i in range(0, len(A), 200))
+    ew, er, et = edgept(wm), edgept(rm), edgept(fill_mask(tp))
+    far = lambda M: float(np.hypot(GX[M], GY[M]).max())
+    c = [(GX[M].mean(), GY[M].mean(), M.sum() / RES ** 2) for M in (wm, rm, hid)]
+    print("    bosluk (kontur dahil): kurt-robot %.1f kurt-yazi %.1f robot-yazi %.1f | r kurt %.1f robot %.1f (halka ici 289)"
+          % (gapmin(ew, er), gapmin(ew, et), gapmin(er, et), far(wm), far(rm)))
+    print("    agirlik merkezi kurt %.0f,%.0f robot %.0f,%.0f ikisi %.0f,%.0f | alan %.0f / %.0f"
+          % (*c[0][:2], *c[1][:2], *c[2][:2], c[0][2], c[1][2]))
+
+
 LAYOUTS_1 = {                                               # (wolf scale, x, y, robot width, x, y)
     "1A Üst-alt": (0.62, 0, 92, 280, 0, -150),
     "1B Büyük kurt üstte": (0.70, 0, 78, 240, 0, -175),
@@ -219,10 +323,82 @@ LAYOUTS_1 = {                                               # (wolf scale, x, y,
 }
 
 
+def tidy_mid(sub, eps=0.15):
+    """Merges neighbouring nodes closer than eps at their midpoint (keeps a mirrored pair mirrored)."""
+    out = [dict(n) for n in sub]; k = 0
+    while k < len(out) and len(out) > 4:
+        a, b = out[k], out[(k + 1) % len(out)]
+        if math.dist(a["p"], b["p"]) < eps:
+            m = ((a["p"][0] + b["p"][0]) / 2, (a["p"][1] + b["p"][1]) / 2)
+            sh = lambda h, p: (h[0] + m[0] - p[0], h[1] + m[1] - p[1])
+            out[k] = {"p": m, "i": sh(a["i"], a["p"]), "o": sh(b["o"], b["p"])}
+            out.pop((k + 1) % len(out))
+        else:
+            k += 1
+    return out
+
+
+def v1d(art, ws, wx, wy, rw, rx, ry, seed=11, border=3.0, eye="B", n=14, w=1.3, tint=0.34, cap=34.0,
+        track=0.05, rdepth=0.0):
+    """v1c with the user's 2026-11-29 remarks: fewer, thin, faded tracks kept off the title; the refined wolf with
+    glow and depth; the red 202502 plate on the robot."""
+    import kurt_rafine as KR
+    import plaka
+    art.rozet_devre = {"name": "Devre", "items": []}     # 1.8 pt tracks for the 52 mm badge sheet
+    disc(art)
+    ring(art, 291, 4, SKY)
+    gl, _ = T.title("ALFA 202502", cap, 240.0, track)
+    tp = put_title(art, gl)
+    place = robot_place(rw, rx, ry); sil = robot_sil_polys(place)
+    items, bm, sw = KR.build(ws, wx, wy, eye)
+    g = art.group("Kurt ışıma")
+    for nm, col, ss in items:
+        if nm.startswith("Işıma"):
+            Art.item(g, nm, col, ss, sym=wx)
+    wm = KR.to_badge(sw, wx, wy, GX, GY); rm = T.halo_of(fill_mask(sil), RES, border)[0]
+    tm = fill_mask(tp, grow=20); ang = np.degrees(np.arctan2(GX, GY)); hr = np.hypot(GX, GY)   # no track in the title
+    blocked = tm | rim_mask(278) | ((hr > hr[tm].min()) & (ang > ang[tm].min()) & (ang < ang[tm].max()))
+    wb = kurt.border_polygon(ws, wx, wy)
+    mixc = KR.mix("Devre Silik", NAVY, SKY, tint)
+    tracks_even(art, sample_inside(wb, 22) + sample_inside_polys(sil, 22), wm | rm, blocked, n, seed, rlim=272,
+                w=w, gap=16.0, pad=(3.2, 1.7), col=mixc, alt=(1.8, (3.5, 1.6), art.rozet_devre))
+    g = art.group("Kurt")
+    for nm, col, ss in items:
+        if not nm.startswith("Işıma"):
+            Art.item(g, nm, col, ss, sym=None if nm == "Derinlik" else wx)
+    _, hr_, _ = T.step_robot(art, place, 4.0, border, WHITE, smooth=4)
+    if rdepth:                                           # the robot's depth, as the wolf's but without glow
+        core = T.halo_of(~hr_, 4.0, 0.2)[0]; core = ~core & hr_; sw2 = core.copy()
+        for q in range(1, int(rdepth * 4) + 1):
+            sw2[q:, q:] |= core[:-q, :-q]
+        loops = T.halo_of(sw2, 4.0, 0.2, 3)[1]
+        g = [x for x in art.groups if x["name"] == "Robot"][0]
+        Art.item(g, "Robot derinlik", KR.DARK, [ccw(poly([tuple(q) for q in max(loops, key=len)]))])
+        g["items"].insert(0, g["items"].pop())
+    plaka.draw(art, [x for x in art.groups if x["name"] == "Robot"][0], place)
+    move_group_last(art, "Yazı")
+    for g in art.groups:
+        if g["name"] in ("Kurt", "Yazı"):
+            for it in g["items"]:
+                it["subs"] = [tidy_mid(s) for s in it["subs"]]
+    def edgept(M):
+        return np.argwhere(M & ~(np.roll(M, 1, 0) & np.roll(M, -1, 0) & np.roll(M, 1, 1) & np.roll(M, -1, 1))) / RES
+    def gapmin(A, B):
+        return min(float(np.hypot(B[:, None, 0] - A[None, i:i + 200, 0], B[:, None, 1] - A[None, i:i + 200, 1]).min())
+                   for i in range(0, len(A), 200))
+    ew, er, et = edgept(wm), edgept(rm), edgept(fill_mask(tp))
+    print("    bosluk: kurt(derinlik dahil)-robot %.1f kurt-yazi %.1f robot-yazi %.1f | r kurt %.1f robot %.1f"
+          % (gapmin(ew, er), gapmin(ew, et), gapmin(er, et), hr[wm].max(), hr[rm].max()))
+
+
+LAYOUTS_1C = [("1Da", (0.76, -72, 48, 280, 81, -96), SKY), ("1Db", (0.76, -72, 48, 280, 81, -96), WHITE)]
+
+
 def meb_badge():
-    """The chosen MEB badge (user 2026-11-29: "logo 1d olsun")."""
+    """The chosen MEB badge (user 2026-11-29: "logo 1d olsun", then "1Db beyaz", then the decisions
+    of the same day: new eye, plate, faded tracks, depth on wolf and robot, 38 pt title)."""
     art = Art("MEB Robot Yarismasi - ALFA 202502")
-    v1b(art, *LAYOUTS_1["1D Ters çapraz"])
+    v1d(art, 0.76, -78, 50, 280, 86, -102, cap=38.0, rdepth=3.5)
     return art
 
 
@@ -363,6 +539,23 @@ if __name__ == "__main__":
             art = Art("ALFA 202502 - " + name); print(name); v1b(art, *a)
             sp = os.path.join(T.TMP, "yeni_%s.svg" % name.split()[0]); T.svg(art, sp)
             T.render(sp, os.path.join(T.TMP, "yeni_%s_onizleme.png" % name.split()[0]), 1000)
+            issues, nsub = T.audit(art)
+            print("  alt yol %d | %s" % (nsub, "sorun yok" if not issues else "%d sorun: %s" % (len(issues), "; ".join(issues[:5]))))
+        sys.exit()
+    if sys.argv[1:2] == ["1d"]:                          # 1d A|B: the plain / the recommended options
+        import plaka
+        name = "1D3" + sys.argv[2]; kw = {}
+        if sys.argv[2] == "B":
+            plaka.SQUASH = 0.72; kw = dict(cap=38.0, track=0.03, rdepth=3.5)
+        art = Art("ALFA 202502 - " + name); v1d(art, 0.76, -78, 50, 280, 86, -102, **kw)
+        sp = os.path.join(T.TMP, "yeni_%s.svg" % name); T.svg(art, sp)
+        T.render(sp, os.path.join(T.TMP, "yeni_%s.png" % name), 4000)
+        sys.exit()
+    if sys.argv[1:2] == ["1c"]:
+        for name, a, e in LAYOUTS_1C:
+            art = Art("ALFA 202502 - " + name); print(name); v1c(art, *a, edge=e)
+            sp = os.path.join(T.TMP, "yeni_%s.svg" % name); T.svg(art, sp)
+            T.render(sp, os.path.join(T.TMP, "yeni_%s_onizleme.png" % name), 1000)
             issues, nsub = T.audit(art)
             print("  alt yol %d | %s" % (nsub, "sorun yok" if not issues else "%d sorun: %s" % (len(issues), "; ".join(issues[:5]))))
         sys.exit()

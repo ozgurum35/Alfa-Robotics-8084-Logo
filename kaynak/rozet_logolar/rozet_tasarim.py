@@ -525,7 +525,34 @@ def step_sil():
     return sil, (*A.min(0), *A.max(0)), len([1 for _, _, ps in D["regions"] for _ in ps])
 
 
-def step_robot(art, place, res, border=2.5, halo_col="Beyaz", gname="Robot"):
+def smooth_loop(P, sigma):
+    """A closed point loop, resampled at unit steps and gaussian smoothed along its length."""
+    C = np.vstack([P, P[:1]]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(C, axis=0).T))]
+    n = max(16, int(s[-1])); u = np.arange(n) * s[-1] / n
+    R = np.c_[np.interp(u, s, C[:, 0]), np.interp(u, s, C[:, 1])]
+    f = np.exp(-0.5 * (2 * np.pi * np.fft.fftfreq(n) * sigma) ** 2)
+    return np.real(np.fft.ifft(np.fft.fft(R, axis=0) * f[:, None], axis=0))
+
+
+def halo_of(fill, res, border, smooth=0):
+    """The border raster and its polygons (pt) round a filled shape raster (res px per pt, badge centred).
+    smooth: sigma in contour steps that takes the pixel stairs out of the outline."""
+    import kurt_kaynak as KK
+    import robot_step
+    halo_r = KK.blur(fill.astype(float), border * res * 0.7) > 0.12
+    halo = []
+    for loop in KK.contours(halo_r):
+        P = np.array(loop, float)
+        if abs(KK.signed_area(P)) < 12 * res * res:
+            continue
+        if smooth:
+            P = smooth_loop(P, smooth)
+        Q = robot_step.rdp(np.vstack([P, P[:1]]), 0.15 if smooth else 0.5)[:-1]
+        halo.append([(x / res - R0, R0 - y / res) for x, y in Q])
+    return halo_r, halo
+
+
+def step_robot(art, place, res, border=2.5, halo_col="Beyaz", gname="Robot", smooth=0):
     """The STEP robot drawing (full detail) at place = (S, ox, oy) with a border of halo_col round its filled
     silhouette under it. Returns (filled silhouette raster, border raster, border polygons); rasters res px per pt,
     badge centred."""
@@ -540,14 +567,7 @@ def step_robot(art, place, res, border=2.5, halo_col="Beyaz", gname="Robot"):
         if area(poly([tuple(q) for q in P])) < 0:
             dr.polygon(px(P), fill=255)
     fill = np.asarray(im) > 0
-    halo_r = KK.blur(fill.astype(float), border * res * 0.7) > 0.12
-    halo = []
-    for loop in KK.contours(halo_r):
-        P = np.array(loop, float)
-        if abs(KK.signed_area(P)) < 12 * res * res:
-            continue
-        Q = robot_step.rdp(np.vstack([P, P[:1]]), 0.5)[:-1]
-        halo.append([(x / res - R0, R0 - y / res) for x, y in Q])
+    halo_r, halo = halo_of(fill, res, border, smooth)
     g = art.group(gname)
     Art.item(g, "Robot kenarı", halo_col, [ccw(poly(h)) if KK.signed_area(np.array(h)) < 0 else cw(poly(h)) for h in halo])
     robot_step.draw(art, gname, place, g)
