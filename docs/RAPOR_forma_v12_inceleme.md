@@ -121,3 +121,9 @@ Tarih: 2026-11-28 · Dosyalar: `Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12.
 ## 5. Uygulanmayan skill kuralları
 
 Dokunma hedefi, gezinme, formlar, animasyon, performans, duyarlı yerleşim, odak göstergesi ve ekran okuyucu: ekran arayüzüne özgü; basılı forma için geçerli değil.
+
+## 6. Kararlar (kullanıcıyla, 2026-11-28)
+
+| Öneri | Karar |
+|---|---|
+| 1. Bayrağa kenar | Eklenmeyecek; bayrak olduğu gibi kalır (kenar kontrastı 2,31:1 bilinerek) |
