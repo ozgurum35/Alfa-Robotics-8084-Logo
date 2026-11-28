@@ -5,8 +5,10 @@
 // Positions are in the template's drawing coordinates (front axis x = 0, shoulder top y = -90.75); the template
 // centres its drawing on the page, so the offset is read from the "Ön gövde" path.
 #include "D:/CLAUDE/Alfa Logo/kaynak/bayrak_geo.jsx"
+#include "D:/CLAUDE/Alfa Logo/kaynak/arka_yazi_data.jsx"   // MTAL: back text glyphs (arka_yazi.py)
 var SABLON = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Sablon/ALFA Forma Sablonu.ai";
 var OKUL = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/Umraniye Ataturk MTAL/Umraniye Ataturk MTAL logo.ai";
+var AMBLEM = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/v11.1 surum ailesi/Amblem/Koyu zemin/ALFA 8084 - Amblem v11.1 - Koyu zemin - Baski CMYK.pdf";
 var YAZI = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/v11.1 surum ailesi/Yazi Logo/Tek renk beyaz/ALFA 8084 - Yazi Logo v11.1 - Tek renk beyaz - Baski CMYK.pdf";
 var LOGOS = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
@@ -14,6 +16,7 @@ var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
 var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
     depth: true, depthD: 3.6, glowN: 24, glowW: 6, glowOp: 4,
+    embH: 97, embCY: -191.5,   // back emblem (v11.1)
     sqDepth: 0, sqGlow: 2, sqGlowN: 12, sqGlowOp: 8 };   // squares: light glow (user 2026-11-28 "az da olsa ışıma")
 var LOG = [];
 
@@ -247,6 +250,38 @@ try {
         }
         LOG.push("kare efekti: derinlik " + POS.sqDepth + " pt, isima " + POS.sqGlow + " pt (" + POS.sqGlowN + " kat, her kat %" + POS.sqGlowOp + ")");
     }
+    // back (user 2026-11-28): school name drawn as glyph paths (no font) and the v11.1 emblem "Koyu zemin" (chosen
+    // 2026-11-27), both exactly on the back axis; sizes and heights as on v11.1 (text ink 111 pt, emblem 97 pt high)
+    var back = doc.layers.getByName("Gövde").pathItems.getByName("Arka gövde").geometricBounds, AB = (back[0] + back[2]) / 2;
+    var white = wh; try { white = new SpotColor(); white.spot = doc.spots.getByName("Beyaz"); white.tint = 100; } catch (e) { white = wh; }
+    var gb = L.groupItems.add(); gb.name = "Arka: ÜMRANİYE ATATÜRK MTAL (çizim, font değil)";
+    for (var g = 0; g < MTAL.length; g++) {
+        var cp = gb.compoundPathItems.add();
+        for (var c = 0; c < MTAL[g].length; c++) {
+            var ct = MTAL[g][c], pa = cp.pathItems.add(), an = [];
+            var tp = function (q) { return [AB + q[0], q[1] + DY]; };
+            for (var k = 0; k < ct.length; k++) an.push(tp(ct[k][0]));
+            pa.setEntirePath(an); pa.closed = true;
+            for (var k = 0; k < ct.length; k++) {
+                var q = pa.pathPoints[k], A = tp(ct[k][0]);
+                q.leftDirection = ct[k][1] ? tp(ct[k][1]) : A; q.rightDirection = ct[k][2] ? tp(ct[k][2]) : A;
+                q.pointType = PointType.CORNER;
+            }
+            pa.filled = true; pa.fillColor = white; pa.stroked = false; pa.evenodd = true;
+        }
+    }
+    var gbb = gb.geometricBounds;
+    LOG.push(MTAL_INFO + " | eksenden kayma " + ((gbb[0] + gbb[2]) / 2 - AB).toFixed(4) + " pt");
+    var em = importLogo(AMBLEM, L); em.name = "ALFA 8084 Amblem v11.1 (Koyu zemin)";
+    LOG.push("temizlik: amblem " + tidy(em));
+    fit(em, 0, POS.embH, AB, POS.embCY + DY);
+    // symmetry: the shield axis, not the ink box, goes on the back axis; in the emblem PDF (440 pt page) the shield
+    // axis is the page centre x = 220 and the ink box is 50.7506 - 408.8006 x 31.3014 - 408.6994 (the ear juts right)
+    var EMB_AXIS = (220 - (50.7506 + 408.8006) / 2) / (408.6994 - 31.3014);   // shield axis - ink centre, per ink height
+    em.translate(-EMB_AXIS * POS.embH, 0);   // ink centre = axis - EMB_AXIS * h
+    var eb = em.geometricBounds;
+    LOG.push("amblem " + (eb[2] - eb[0]).toFixed(2) + " x " + (eb[1] - eb[3]).toFixed(2) + " pt, kalkan ekseninin eksenden kaymasi " + ((eb[0] + eb[2]) / 2 + EMB_AXIS * POS.embH - AB).toFixed(4) + " (kutu kaymasi " + ((eb[0] + eb[2]) / 2 - AB).toFixed(3) + ")" +
+        " pt, yazi ile arasi " + (gbb[3] - eb[1]).toFixed(2) + " pt");
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1
     var fi = importLogo(LOGOS + "FIRST/FIRST logo/Vertical/CMYK/FIRST_VerticalCMYK_reverse.eps", L, true);
     fi.name = "FIRST - Vertical CMYK reverse (resmî)";
