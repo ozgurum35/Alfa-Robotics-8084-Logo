@@ -5,6 +5,7 @@ FRC takımı ALFA Robotics 8084'ün kurtlu amblemi ve yazı logosunun parametrik
 ## Klasörler
 - `ALFA LOGO-2026.ai`, `ALFA LOGO 2-2026.ai` – özgün dosyalar (dokunulmaz).
 - `Yeniden Olusturulan/` – üretilen sürümler. **Güncel logo: v11.1** (`ALFA 8084 - Amblem v11.1.ai`, `ALFA 8084 - Yazi Logo v11.1.ai`, hazır dosyalar `v11.1 surum ailesi/`). Eski sürümler karşılaştırma için durur. İndirmek için [Releases](https://github.com/ozgurum35/Alfa-Robotics-8084-Logo/releases) sayfasına bakın.
+- `Yeniden Olusturulan/Forma/` – takım forması v12 (tamamı vektör, baskı notları `BASKI NOTLARI.md`), firma logoları `Logolar/<Firma>/`. **Formayı indir:** [ALFA-8084-Forma-v12.zip](https://github.com/ozgurum35/Alfa-Robotics-8084-Logo/releases/download/forma-v12/ALFA-8084-Forma-v12.zip) ([sürüm sayfası](https://github.com/ozgurum35/Alfa-Robotics-8084-Logo/releases/tag/forma-v12)).
 - `kaynak/` – parametrik kaynak ve araçlar (ayrıntı: `docs/DEVIR v10-2.md`).
 - `kaynak/v10_calisma/` – v10 karar turunun soru/sonuç görselleri ve varyant PDF'leri.
 - `docs/` – proje notları ve devir belgeleri. **Okuma sırası:** `docs/DEVIR v10.md` → `docs/DEVIR v10-2.md` → `docs/NOTLAR.md`.
