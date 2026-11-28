@@ -79,15 +79,18 @@ function importSvg(svg, dest, map) {  // vector SVG logo, its RGB colours replac
 var CUFF_I = [-109.62, -256.36], ARMPIT = [-94.57, -225.82], SLEEVE_W = 57.53, T = 10.5;
 var E1 = [-123.224, -153.818];   // where the shoulder round (centre FC, radius FRAD) meets the straight sleeve edge
 var FC = [-35.5632, -197.0172], FRAD = 97.727, PX = 94.57;   // PX: side seam, where the chest pattern ends
-// an upright logo w x h on the sleeve goes where its smallest clearance (from its corners to the outer sleeve edge
-// or the shoulder round, the cuff band and the side seam, so it stays off the chest pattern) is largest
+// a logo w x h on the sleeve, turned parallel to the cuff (user 2026-11-28: on the worn jersey the arm hangs and
+// the cuff piping is level, so the logo stands upright), goes where its smallest clearance (from its corners to the
+// outer sleeve edge or the shoulder round, the cuff band and the side seam, so it stays off the chest pattern) is
+// largest
 function sleeveSpot(w, h, fixY) {  // fixY: centre height given, only x is searched
     var ud = [ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]], l = Math.sqrt(ud[0] * ud[0] + ud[1] * ud[1]);
     ud = [ud[0] / l, ud[1] / l]; var nr = [-ud[1], ud[0]];
     function clear(cx, cy) {
         var m = 1e9;
         for (var k = 0; k < 4; k++) {
-            var px = cx + (k & 1 ? w : -w) / 2, py = cy + (k & 2 ? h : -h) / 2, qx = px - CUFF_I[0], qy = py - CUFF_I[1];
+            var a = (k & 1 ? w : -w) / 2, b = (k & 2 ? h : -h) / 2;   // across (nr) and along (ud) the sleeve
+            var px = cx + a * -nr[0] + b * ud[0], py = cy + a * -nr[1] + b * ud[1], qx = px - CUFF_I[0], qy = py - CUFF_I[1];
             var sv = qx * nr[0] + qy * nr[1], tv = qx * ud[0] + qy * ud[1];
             var edge = py > E1[1] ? FRAD - Math.sqrt((px - FC[0]) * (px - FC[0]) + (py - FC[1]) * (py - FC[1])) : SLEEVE_W - sv;
             m = Math.min(m, edge, tv - T, -PX - px);
@@ -134,12 +137,15 @@ try {
         { "febe40": [0, 27, 85, 0], "622b7f": [75, 100, 13, 3], "384a9f": [91, 82, 1, 0], "ffffff": [0, 0, 0, 0] });
     fy.name = "Fikret Yüksel Eğitim Vakfı - Dikey, Renkli simge beyaz metin";
     // each logo's best spot, then both at the mean height (mirror symmetry), x searched again at that height
+    var TILT = Math.atan2(ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]) * 180 / Math.PI;   // sleeve axis from vertical
+    LOG.push("kol egimi " + TILT.toFixed(3) + " derece");
     var sl = [[fi, POS.firstH], [fy, POS.fyevH]], ys = 0;
     for (var i = 0; i < 2; i++) { var g = bnd(sl[i][0]); sl[i].push((g[2] - g[0]) * sl[i][1] / (g[1] - g[3])); ys += sleeveSpot(sl[i][2], sl[i][1])[1] / 2; }
     for (var i = 0; i < 2; i++) {
         var it = sl[i][0], h = sl[i][1], w = sl[i][2];
         var sp = sleeveSpot(w, h, ys), sx = i == 0 ? sp[0] : -sp[0];
         fit(it, 0, h, AF + sx, sp[1] + DY);
+        it.rotate((i == 0 ? -1 : 1) * TILT, true, true, true, true, Transformation.CENTER);
         LOG.push(it.name + ": " + w.toFixed(2) + " x " + h + " pt, en dar bosluk " + sp[2].toFixed(2) + " pt, merkez " + sx.toFixed(2) + " / " + sp[1].toFixed(2));
     }
     LOG.push("on eksen " + AF.toFixed(3) + ", dikey kayma " + DY.toFixed(3));
