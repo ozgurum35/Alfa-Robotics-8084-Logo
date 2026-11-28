@@ -65,7 +65,9 @@ Yaklaşık gerçek ölçüler (52 cm göğüs eni varsayımıyla):
   - Altında ALFA yazı logosu (eksene ortalı). Logoda lacivert derinlik ve açık mavi ışıma var.
 - **Kollar:**
   - FIRST giyenin sağ kolunda, FYEV sol kolunda.
-  - İkisi de kol orta çizgisine ortalı, kol ağzı biyesine paralel (26,2° eğik).
+  - İkisi de kolun dış kenarına, yani ön ile arkanın birleştiği kat çizgisine ortalı: yarısı önde, yarısı arkada. Kol ağzı biyesine paralel (26,2° eğik), kol bandından eskisi kadar yukarıda.
+  - Çizimde logolar ön ve arka görünümde tam çizildi; her görünümde öbür yüze düşen yarı kolun dışında görünür. Bu yarıdaki beyaz yazılar beyaz sayfada görünmez; baskıda kumaş üzerinde olur.
+  - Baskıcıya: logo dikişsiz kol kalıbında kat çizgisinin iki yanına basılmalı; kolda dikiş varsa logonun dikişe denk gelmesi kontrol edilmeli.
 - **Arka:**
   - "ÜMRANİYE ATATÜRK MTAL" yazısı ve altında ALFA amblemi; ikisi de arka eksene ortalı.
   - Amblemde kalkanın ekseni ortalandı.
@@ -105,5 +107,6 @@ Firma klasörleri: `Logolar/<Firma>/`. Özgün dosyalar değiştirilmeden saklan
 - [ ] Renk provası (özellikle füme lacivert gövde ve açık mavi)
 - [ ] Beden tablosu ve her bedende logo ölçüleri
 - [ ] FIRST logosunun döndürülmesi (açık konu)
+- [ ] Kol logoları kolun kat çizgisi üzerinde: kalıpta konum ve kol dikişi
 - [ ] Sponsorların resmî dosyaları ve beyaz kullanım onayı (Boeing için yazılı izin)
 - [ ] Arkadaki 0,45 pt ayırıcı çizginin baskıda seçilmesi (gerçek boyutta ~1,2 mm)

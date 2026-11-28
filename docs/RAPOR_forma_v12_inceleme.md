@@ -26,7 +26,7 @@ Tarih: 2026-11-28 (son hal: arka sponsorlar satır düzeninde, İTB tek renk bey
 | Okul rozeti / Türk bayrağı | −49,340 / +49,340; aynı y | 39,95 × 39,95 (ikisi de) | Tam simetrik |
 | ALFA yazı logosu | 0,000 | 138,60 × 71,05 | Tam ortalı |
 | Derinlik + ışıma grubu | 0,000 | 150,60 × 83,05 | Ortalı (derinlik bilinçli olarak sağ alta düşer) |
-| FIRST / FYEV (kollar) | Kol orta çizgisinde ±120,09; aynı y; ±26,234° | 30 / 44 pt yükseklik | Ayna konumda. Logoların şekli farklı olduğundan sınır kutuları farklı. |
+| FIRST / FYEV (kollar) | Kolun dış kenarında (ön-arka kat çizgisi) ±145,90; aynı y; ±26,234°; arka görünümde de tam | 30 / 44 pt yükseklik | Ayna konumda. Logoların şekli farklı olduğundan sınır kutuları farklı. |
 | Ön / arka gövde | aynı üst ve alt kenar | en 322,45, boy 331,00 | Aynı |
 
 **Arka**

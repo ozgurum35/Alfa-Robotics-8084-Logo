@@ -99,15 +99,18 @@ var FC = [-35.5632, -197.0172], FRAD = 97.727, PX = 94.57;   // PX: side seam, w
 // the cuff piping is level, so the logo stands upright), goes where its smallest clearance (from its corners to the
 // outer sleeve edge or the shoulder round, the cuff band and the side seam, so it stays off the chest pattern) is
 // largest
-function sleeveSpot(w, h, fixT) {
+function sleeveSpot(w, h, fixT, onEdge) {
     // centred on the sleeve centre line (user 2026-11-28: FIRST was off-centre); along the line it fits (clearance
-    // >= 0) over [lo, hi]; the centre goes to the middle of that range, or to fixT (shared by both sleeves)
+    // >= 0) over [lo, hi]; the centre goes to the middle of that range, or to fixT (shared by both sleeves).
+    // onEdge: centred on the outer sleeve edge instead, the fold where front meets back (user 2026-11-28: half on the
+    // front, half on the back; drawn whole in both views, the other half shows outside the sleeve); then only the
+    // inner half must clear the sleeve and the centre must stay on the straight edge
     var ud = [ARMPIT[0] - CUFF_I[0], ARMPIT[1] - CUFF_I[1]], l = Math.sqrt(ud[0] * ud[0] + ud[1] * ud[1]);
     ud = [ud[0] / l, ud[1] / l]; var nr = [-ud[1], ud[0]];
-    function at(t) { return [CUFF_I[0] + nr[0] * SLEEVE_W / 2 + ud[0] * t, CUFF_I[1] + nr[1] * SLEEVE_W / 2 + ud[1] * t]; }
+    function at(t) { return [CUFF_I[0] + nr[0] * SLEEVE_W * (onEdge ? 1 : 0.5) + ud[0] * t, CUFF_I[1] + nr[1] * SLEEVE_W * (onEdge ? 1 : 0.5) + ud[1] * t]; }
     function clear(cx, cy) {
-        var m = 1e9;
-        for (var k = 0; k < 4; k++) {
+        var m = onEdge ? E1[1] - cy : 1e9;
+        for (var k = onEdge ? 1 : 0; k < 4; k += onEdge ? 2 : 1) {   // on the edge only the inner corners (k & 1) count
             var a = (k & 1 ? w : -w) / 2, b = (k & 2 ? h : -h) / 2;   // across (nr) and along (ud) the sleeve
             var px = cx + a * -nr[0] + b * ud[0], py = cy + a * -nr[1] + b * ud[1], qx = px - CUFF_I[0], qy = py - CUFF_I[1];
             var sv = qx * nr[0] + qy * nr[1], tv = qx * ud[0] + qy * ud[1];
@@ -349,12 +352,17 @@ try {
     var sl = [[fi, POS.firstH], [fy, POS.fyevH]], ys = 0;
     var lo = -1e9, hi = 1e9;
     for (var i = 0; i < 2; i++) { var g = bnd(sl[i][0]); sl[i].push((g[2] - g[0]) * sl[i][1] / (g[1] - g[3])); var r = sleeveSpot(sl[i][2], sl[i][1]); lo = Math.max(lo, r[3]); hi = Math.min(hi, r[4]); }
-    ys = (lo + hi) / 2;   // middle of the range where both fit
+    ys = (lo + hi) / 2;   // middle of the range where both fit on the centre line: the height along the sleeve stays
+                          // as before when the logos moved onto the edge (user 2026-11-28: they rose too high)
     for (var i = 0; i < 2; i++) {
         var it = sl[i][0], h = sl[i][1], w = sl[i][2];
-        var sp = sleeveSpot(w, h, ys), sx = i == 0 ? sp[0] : -sp[0];
+        var sp = sleeveSpot(w, h, ys, true), sx = i == 0 ? sp[0] : -sp[0];
         fit(it, 0, h, AF + sx, sp[1] + DY);
+        // the same logo seen from behind: the same sleeve lies on the other side of the back view
+        var bk = it.duplicate(L, ElementPlacement.PLACEATEND); bk.name = it.name + " (arka görünüm)";
+        bk.translate(AB - sx - (AF + sx), 0);
         it.rotate((i == 0 ? -1 : 1) * TILT, true, true, true, true, Transformation.CENTER);
+        bk.rotate((i == 0 ? 1 : -1) * TILT, true, true, true, true, Transformation.CENTER);
         LOG.push(it.name + ": " + w.toFixed(2) + " x " + h + " pt, kol boyunca sigdigi aralik " + sp[3].toFixed(2) + " - " + sp[4].toFixed(2) + ", konum " + sp[5].toFixed(2) + ", en dar bosluk " + sp[2].toFixed(2) + " pt, merkez " + sx.toFixed(2) + " / " + sp[1].toFixed(2));
     }
     if (POS.glow) {   // trial (user 2026-11-28): soft ALFA light blue glow behind every logo, clipped to the front body
