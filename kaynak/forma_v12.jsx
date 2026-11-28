@@ -12,7 +12,8 @@ var LOGOS = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/Logolar/";
 var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/Forma/ALFA 8084 - Forma v12";
 // user 2026-11-28: badge / flag (2024 diameter G) centred on the 2nd square column, 3rd row (school on the wearer's
 // right, flag on the left); wordmark 138.6 pt wide = outer edges of badge and flag, top edge kept at the 2024 -208.16
-var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75 };
+var POS = { G: 39.95, dx: 49.34, cy: -177.55, wmW: 138.6, wmCY: -243.688, firstH: 30, fyevH: 44, glow: false, glowOpacity: 35, glowR: 0.75,
+    depth: true, depthD: 3.6, glowN: 24, glowW: 12, glowOp: 4 };
 var LOG = [];
 
 function bnd(it) { return it.geometricBounds; }
@@ -108,6 +109,32 @@ function sleeveSpot(w, h, fixT) {
     var c = at(tm);
     return [c[0], c[1], clear(c[0], c[1]), lo, hi, tm];
 }
+// one united silhouette of an item (Pathfinder Add on a copy), with an optional outward offset (round joins)
+function silhouette(it, dest, off) {
+    var c = it.duplicate(it.layer, ElementPlacement.PLACEATBEGINNING);   // at layer level: inside a group the menu
+                                                                          // commands left nothing selected
+    doc.selection = null; c.selected = true;
+    app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
+    var u = doc.selection[0];
+    if (off) {
+        u.applyEffect('<LiveEffect name="Adobe Offset Path"><Dict data="R mlim 4 R ofst ' + off + ' I jntp 0 "/></LiveEffect>');
+        doc.selection = null; u.selected = true; app.executeMenuCommand("expandStyle"); u = doc.selection[0];
+    }
+    doc.selection = null;
+    u.move(dest, ElementPlacement.PLACEATEND);
+    return u;
+}
+function paint(it, col, opacity) {  // fill every path of an item (group / compound / path) with one colour
+    var ps = [];
+    var walk = function (g) {
+        if (g.typename == "PathItem") { ps.push(g); return; }
+        if (g.typename == "CompoundPathItem") { for (var k = 0; k < g.pathItems.length; k++) ps.push(g.pathItems[k]); return; }
+        for (var i = 0; i < g.pageItems.length; i++) if (g.pageItems[i].parent == g) walk(g.pageItems[i]);
+    };
+    walk(it);
+    for (var i = 0; i < ps.length; i++) { ps[i].filled = true; ps[i].fillColor = col; ps[i].stroked = false; }
+    if (opacity !== undefined) it.opacity = opacity;
+}
 function fit(it, w, h, cx, cy) {  // uniform scale to width w (or height h) and centre on (cx, cy)
     var g = bnd(it), s = w ? w / (g[2] - g[0]) : h / (g[1] - g[3]);
     it.resize(s * 100, s * 100, true, true, true, true, s * 100, Transformation.CENTER);
@@ -132,6 +159,28 @@ try {
     var fl = turkFlag(L, AF + POS.dx, POS.cy + DY, POS.G, sc, wh, true); fl.name = "Türk bayrağı (daire)";
     var wm = importLogo(YAZI, L); wm.name = "ALFA 8084 Yazı Logo v11.1 (tek renk beyaz)";
     fit(wm, POS.wmW, 0, AF, POS.wmCY + DY);
+    if (POS.depth) {
+        // user 2026-11-28 (example 2, ALFA logo only): navy depth (extrusion down-right, light from the top left) and a
+        // clear light-blue glow that follows the letters; all vector: the depth is the union of copies stepped along
+        // the extrusion, the glow is GLOW_N outward offsets of the silhouette, each at a low opacity, stacked
+        doc.activate();   // menu commands act on the active document (the logo sources were opened and closed)
+        var navy = new SpotColor(); navy.spot = doc.spots.getByName("ALFA Lacivert"); navy.tint = 100;
+        var lb2 = new SpotColor(); lb2.spot = doc.spots.getByName("ALFA Açık Mavi"); lb2.tint = 100;
+        var gd = L.groupItems.add(); gd.name = "ALFA yazı logosu derinlik ve ışıma"; gd.move(wm, ElementPlacement.PLACEAFTER);
+        var gl = gd.groupItems.add(); gl.name = "ışıma";
+        for (var k = POS.glowN; k >= 1; k--) {
+            var o = silhouette(wm, gl, POS.glowW * k / POS.glowN); paint(o, lb2, POS.glowOp); o.name = "ışıma " + k;
+        }
+        var ex = gd.groupItems.add(); ex.name = "derinlik";
+        var n = Math.round(POS.depthD / 0.1);
+        ex.move(L, ElementPlacement.PLACEATBEGINNING);
+        for (var k = n; k >= 1; k--) { var c = wm.duplicate(ex, ElementPlacement.PLACEATEND); c.translate(POS.depthD * k / n, -POS.depthD * k / n); }
+        doc.selection = null; ex.selected = true;
+        app.executeMenuCommand("Live Pathfinder Add"); app.executeMenuCommand("expandStyle");
+        ex = doc.selection[0]; ex.name = "derinlik (ALFA Lacivert)"; doc.selection = null; paint(ex, navy);
+        ex.move(gd, ElementPlacement.PLACEATBEGINNING);
+        LOG.push("derinlik " + POS.depthD + " pt (" + n + " kopya birlesik), isima " + POS.glowN + " kat, " + POS.glowW + " pt, her kat %" + POS.glowOp);
+    }
     // sleeves (user 2026-11-28): FIRST on the wearer's right sleeve, FYEV on the left, heights as on v11.1
     var fi = importLogo(LOGOS + "FIRST/FIRST logo/Vertical/CMYK/FIRST_VerticalCMYK_reverse.eps", L, true);
     fi.name = "FIRST - Vertical CMYK reverse (resmî)";
