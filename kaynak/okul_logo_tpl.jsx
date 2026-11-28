@@ -62,9 +62,9 @@ try {
         var sp = doc.spots.add(); sp.name = name; sp.colorType = ColorModel.PROCESS; sp.color = x;
         var sc = new SpotColor(); sc.spot = sp; sc.tint = 100; return sc;
     }
-    // colours of the 2024 forma copy (28.2/70.6/60/16.9, 9/31.4/76.1/1.6), rounded; blue = ALFA logo light blue (user 2026-11-28)
+    // colours of the 2024 forma copy (brick 28.2/70.6/60/16.9), rounded; blue = ALFA logo light blue (user 2026-11-28)
     var BRICK = swatch("Okul Kiremit", 28, 71, 60, 17), BLUE = swatch("ALFA Açık Mavi", 58, 4, 1, 0);
-    var ORANGE = swatch("Okul Turuncu Kenar", 9, 31, 76, 2), BLACK = swatch("Okul Siyah", 0, 0, 0, 100);
+    var BLACK = swatch("Okul Siyah", 0, 0, 0, 100);
     var WHITE = swatch("Beyaz", 0, 0, 0, 0);
 
     var ab = doc.artboards[0].artboardRect, CX = (ab[0] + ab[2]) / 2, CY = (ab[1] + ab[3]) / 2;
@@ -110,10 +110,10 @@ try {
     circle(ring, R_LINE + LINE_W / 2, BRICK, "dış").evenodd = true;
     circle(ring, R_LINE - LINE_W / 2, BRICK, "iç").evenodd = true;
 
-    // mark: per strand an orange quad (edge) under a brick quad, in z-order (c over a, a over e); at a joint the
+    // mark: brick strand quads in z-order (c over a, a over e), white gap patches at the crossings; at a joint the
     // lower strand runs on under the upper one, so there are no butt seams
     var gm = L.groupItems.add(); gm.name = "Amblem";
-    for (var i = 0; i < MARK.length; i++) poly(gm, MARK[i][2], MARK[i][0] == "orange" ? ORANGE : BRICK, (MARK[i][0] == "orange" ? "kenar " : "şerit ") + MARK[i][1].replace("/", " üstte, altta "));
+    for (var i = 0; i < MARK.length; i++) poly(gm, MARK[i][2], MARK[i][0] == "white" ? WHITE : BRICK, (MARK[i][0] == "white" ? "boşluk " : "şerit ") + MARK[i][1].replace("/", " üstte, altta "));
 
     var gt = L.groupItems.add(); gt.name = "Okul adı";
     glyphs(gt, TOP, BLACK);

@@ -2,7 +2,8 @@
 # edges that should be parallel off by up to 3 deg, baseline radius drifting, outer circle 19.975 x 19.898).
 # This script fixes the geometry and writes kaynak/okul_logo.jsx (Illustrator draws and saves the files):
 #   ribbon: constant width W, left leg || small-A leg, diagonal || lower strand, sharp miters, interlace
-#           (diagonal over left leg, left leg over lower strand) shown by the thin orange edge as in 2024;
+#           (diagonal over left leg, left leg over lower strand) shown by white gaps at the crossings
+#           (user 2026-11-28: option B; the 2024 orange 0.15 pt edge was ~0.05 mm on the forma);
 #   text: Myriad Pro (the font of the original) glyph outlines with GPOS kerning, laid out on true circles;
 #   circles: concentric, exact radii.
 # Usage: python okul_logo.py        -> writes okul_logo.jsx
@@ -19,7 +20,7 @@ FONTS = "C:/Program Files/Adobe/Acrobat DC/Acrobat/WebResources/Resource1/OWP/de
 C0 = (23.971, 23.893)                      # badge centre
 R_OUT, R_WHITE = 19.975, 12.47             # light-blue disc, white disc
 R_LINE, LINE_W = 16.57, 0.35               # thin brown ring (was a 0.35 pt stroke)
-W, H = 2.2, 0.075                          # ribbon width (mean of 10 measurements), half of the 0.15 pt orange edge
+W, GAP = 2.2, 0.3                          # ribbon width (mean of 10 measurements), white gap at a crossing
 EDGES = {  # outer / inner edge of each strand (two points each)
     'a': [(15.611, 37.027), (25.204, 10.356), (19.133, 34.346), (25.06, 17.618)],
     'b': [(25.204, 10.356), (32.694, 36.494), (25.06, 17.618), (27.882, 27.947)],
@@ -108,13 +109,12 @@ def lapped(k, half, cut_shift):
 
 
 DELTA = W
-orange = {k: lapped(k, W / 2 + H, H) for k in chain}
-brown = {k: lapped(k, W / 2 - H, -H) for k in chain}
-xs = [p[0] for k in chain for p in quad(k, W / 2 + H, H)]
+brown = {k: lapped(k, W / 2, 0) for k in chain}
+xs = [p[0] for k in chain for p in quad(k, W / 2, 0)]
 DX = C0[0] - (min(xs) + max(xs)) / 2                       # centre the mark on the badge axis
-# draw order: all orange (edge) quads, then all brick quads, then at each crossing the upper strand again
-# (orange then brick) over the lower one. Same colours overlap at the joints, so no edge sits on a seam; the
-# crossing patches run EPS (orange) / 2 EPS (brick) past the lower strand onto the upper strand's own colours.
+# draw order: all brick quads (overlapping at the joints, so no seams), then at each crossing a white patch (the
+# upper strand widened by GAP, only over the lower strand) and the upper strand's brick again, which runs EPS past
+# the lower strand onto its own brick.
 EPS = 0.15
 CROSS = [('a', 'e'), ('c', 'a')]                # (upper, lower), bottom to top
 
@@ -127,11 +127,10 @@ def patch(t, s_, half_t, half_s):
 
 
 mark = []
-for col, src in (('orange', orange), ('brown', brown)):
-    for k in ORDER: mark.append((col, k, [P(x + DX, y) for x, y in src[k]]))
+for k in ORDER: mark.append(('brown', k, [P(x + DX, y) for x, y in brown[k]]))
 for t, s_ in CROSS:
-    mark.append(('orange', t + '/' + s_, [P(x + DX, y) for x, y in patch(t, s_, W / 2 + H, W / 2 + H + EPS)]))
-    mark.append(('brown', t + '/' + s_, [P(x + DX, y) for x, y in patch(t, s_, W / 2 - H, W / 2 + H + 2 * EPS)]))
+    mark.append(('white', t + '/' + s_, [P(x + DX, y) for x, y in patch(t, s_, W / 2 + GAP, W / 2)]))
+    mark.append(('brown', t + '/' + s_, [P(x + DX, y) for x, y in patch(t, s_, W / 2, W / 2 + EPS)]))
 centre = [P(x + DX, y) for x, y in (corner('a', 0, 1, 0), corner('b', 0, 1, 0), corner('c', 0, 1, 0),
                                     corner('d', 0, 1, 0), corner('a', 0, 0, 0), corner('e', 0, 1, 0))]
 
@@ -273,9 +272,9 @@ if len(sys.argv) > 1 and sys.argv[1] == 'png':
         page.get_pixmap(matrix=pymupdf.Matrix(z, z), alpha=True).save(f"{OUT}{NAME} {w}px.png")
     print("png ok"); sys.exit()
 
-info = ("serit genisligi %.3f pt (kaynak %.2f), kenar %.3f pt, yazi %.3f pt, ust iz %.1f/1000, alt iz %.1f/1000, "
+info = ("serit genisligi %.3f pt (kaynak %.2f), beyaz bosluk %.3f pt, yazi %.3f pt, ust iz %.1f/1000, alt iz %.1f/1000, "
         "1994 iz %.1f/1000, taban yaricaplari ust %.3f alt %.3f, amblem kaydirma %.3f" %
-        (W * K, W, 2 * H * K, size * K, tr_top, tr_bot, tr_yr, r_top * K, r_bot * K, DX * K))
+        (W * K, W, GAP * K, size * K, tr_top, tr_bot, tr_yr, r_top * K, r_bot * K, DX * K))
 jsx = open(__file__.replace('okul_logo.py', 'okul_logo_tpl.jsx'), encoding='utf-8-sig').read()
 data = "\n".join([
     "var G = %s, R_OUT = %s, R_WHITE = %s, R_LINE = %s, LINE_W = %s;" % (js(G), js(R_OUT * K), js(R_WHITE * K), js(R_LINE * K), js(LINE_W * K)),
