@@ -81,7 +81,7 @@ var BACK_DIP = 7.95;                      // back neckline: lowest at the centre
 var FRONT_DEPTH = 33.45;                  // front neck (inner edge of the rib) at the centre
 var T = 10.5;                             // rib band thickness, front and back (2024: 9.9-11.3, uneven)
 var PIPE = 1;                             // piping width
-var HEM = -468;
+var HEM = TOP - 1.75 * 2 * 94.57;              // user 2026-11-28: length / chest width 1.75 (2024 drawing: 2.0, -468)
 var HPS = [-HW, TOP];
 var SD = unit([-63.66, -28.82]);          // shoulder line direction, outward (2024 slope)
 var CUFF_I = [-109.62, -256.36], ARMPIT = [-94.57, -225.82];
