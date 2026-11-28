@@ -19,7 +19,7 @@ FONTS = "C:/Program Files/Adobe/Acrobat DC/Acrobat/WebResources/Resource1/OWP/de
 # ---- measured from the 2024 forma copy (PDF points, y down, badge 39.95 pt) ----
 C0 = (23.971, 23.893)                      # badge centre
 R_OUT, R_WHITE = 19.975, 12.47             # light-blue disc, white disc
-R_LINE, LINE_W = 16.57, 0.35               # thin brown ring (was a 0.35 pt stroke)
+R_LINE, LINE_W = 16.57, 0.70               # brick ring; was a 0.35 pt stroke (0.12 mm on the forma), doubled (user 2026-11-28)
 W, GAP = 2.2, 0.3                          # ribbon width (mean of 10 measurements), white gap at a crossing
 EDGES = {  # outer / inner edge of each strand (two points each)
     'a': [(15.611, 37.027), (25.204, 10.356), (19.133, 34.346), (25.06, 17.618)],
