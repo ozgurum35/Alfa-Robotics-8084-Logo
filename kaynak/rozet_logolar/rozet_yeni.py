@@ -339,15 +339,18 @@ def tidy_mid(sub, eps=0.15):
 
 
 def v1d(art, ws, wx, wy, rw, rx, ry, seed=11, border=3.0, eye="B", n=14, w=1.3, tint=0.34, cap=34.0,
-        track=0.05, rdepth=0.0):
+        track=0.05, rdepth=0.0, title="ALFA 202502", bottom=None, number=None, rim=(291, 4),
+        base=(240.0, 277.5)):
     """v1c with the user's 2026-11-29 remarks: fewer, thin, faded tracks kept off the title; the refined wolf with
-    glow and depth; the red 202502 plate on the robot."""
+    glow and depth; the red 202502 plate on the robot. number(art, group, place): drawn on the robot instead of the plate."""
     import kurt_rafine as KR
     import plaka
     art.rozet_devre = {"name": "Devre", "items": []}     # 1.8 pt tracks for the 52 mm badge sheet
     disc(art)
-    ring(art, 291, 4, SKY)
-    gl, _ = T.title("ALFA 202502", cap, 240.0, track)
+    ring(art, *rim, SKY)
+    gl, _ = T.title(title, cap, base[0], track)
+    if bottom:
+        gl = gl + title_bottom(bottom, cap, base[1], track)
     tp = put_title(art, gl)
     place = robot_place(rw, rx, ry); sil = robot_sil_polys(place)
     items, bm, sw = KR.build(ws, wx, wy, eye)
@@ -357,7 +360,7 @@ def v1d(art, ws, wx, wy, rw, rx, ry, seed=11, border=3.0, eye="B", n=14, w=1.3, 
             Art.item(g, nm, col, ss, sym=wx)
     wm = KR.to_badge(sw, wx, wy, GX, GY); rm = T.halo_of(fill_mask(sil), RES, border)[0]
     tm = fill_mask(tp, grow=20); ang = np.degrees(np.arctan2(GX, GY)); hr = np.hypot(GX, GY)   # no track in the title
-    blocked = tm | rim_mask(278) | ((hr > hr[tm].min()) & (ang > ang[tm].min()) & (ang < ang[tm].max()))
+    blocked = tm | rim_mask(278) | ((hr > hr[tm].min()) & (ang > ang[tm & (GY > 0)].min()) & (ang < ang[tm & (GY > 0)].max()))
     wb = kurt.border_polygon(ws, wx, wy)
     mixc = KR.mix("Devre Silik", NAVY, SKY, tint)
     tracks_even(art, sample_inside(wb, 22) + sample_inside_polys(sil, 22), wm | rm, blocked, n, seed, rlim=272,
@@ -375,7 +378,7 @@ def v1d(art, ws, wx, wy, rw, rx, ry, seed=11, border=3.0, eye="B", n=14, w=1.3, 
         g = [x for x in art.groups if x["name"] == "Robot"][0]
         Art.item(g, "Robot derinlik", KR.DARK, [ccw(poly([tuple(q) for q in max(loops, key=len)]))])
         g["items"].insert(0, g["items"].pop())
-    plaka.draw(art, [x for x in art.groups if x["name"] == "Robot"][0], place)
+    (number or plaka.draw)(art, [x for x in art.groups if x["name"] == "Robot"][0], place)
     move_group_last(art, "Yazı")
     for g in art.groups:
         if g["name"] in ("Kurt", "Yazı"):
@@ -394,12 +397,47 @@ def v1d(art, ws, wx, wy, rw, rx, ry, seed=11, border=3.0, eye="B", n=14, w=1.3, 
 LAYOUTS_1C = [("1Da", (0.76, -72, 48, 280, 81, -96), SKY), ("1Db", (0.76, -72, 48, 280, 81, -96), WHITE)]
 
 
-def meb_badge():
-    """The chosen MEB badge (user 2026-11-29: "logo 1d olsun", then "1Db beyaz", then the decisions
-    of the same day: new eye, plate, faded tracks, depth on wolf and robot, 38 pt title)."""
-    art = Art("MEB Robot Yarismasi - ALFA 202502")
-    v1d(art, 0.76, -78, 50, 280, 86, -102, cap=38.0, rdepth=3.5)
+ORBITRON = "C:/Program Files/SOLIDWORKS Corp/SOLIDWORKS/spiop/files/resources/fonts/TrueType/Orbitron-Bold.ttf"   # SIL OFL
+TRACK = 0.49584768                                           # ALFA ROBOTICS spans exactly -90 .. +90 degrees
+
+
+def title_font():
+    """Orbitron Bold with the slash of its zero removed (the O's counter inside the zero's outline; user 2026-11-29).
+    Local copy: the logo files hold outlines only."""
+    import os
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.ttLib import TTFont
+    f = TTFont(ORBITRON); gs = f.getGlyphSet(); cm = f.getBestCmap(); pen = TTGlyphPen(None)
+    for g, keep in (("0", 0), ("O", 1)):                     # both: contour 0 outer, 1 counter; same middle, 129 unit stems
+        rec = DecomposingRecordingPen(gs); gs[cm[ord(g)]].draw(rec); k = -1
+        for op, args in rec.value:
+            k += op == "moveTo"
+            if k == keep:
+                getattr(pen, op)(*args)
+    f["glyf"][cm[ord("0")]] = pen.glyph(); out = os.path.join(T.TMP, "Orbitron-Bold sifir.ttf"); f.save(out)
+    return out
+
+
+def badge(name, bottom, robot, number=None):
+    """The badge both logos share (user 2026-11-29: ALFA ROBOTICS over the upper half circle, the team number below)."""
+    art = Art(name); old = T.FONT; T.FONT = title_font()
+    try:
+        v1d(art, 0.76, -78, 50, *robot, cap=38.0, rdepth=3.5, title="ALFA ROBOTICS", bottom=bottom, number=number, rim=(290, 8),
+            base=(238.0, 275.5), track=TRACK)
+    finally:
+        T.FONT = old
     return art
+
+
+def meb_badge():
+    return badge("MEB Robot Yarismasi - ALFA 202502", "202502", (264, 126, -55))
+
+
+def frc_badge():
+    import robot_8084
+    robot_8084.use()
+    return badge("FRC - ALFA 8084", "8084", (276, 117, -55), robot_8084.number)
 
 
 def v2(art):

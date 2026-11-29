@@ -1,5 +1,7 @@
 # ALFA 202502 logosu – denetim raporu (2026-11-29)
 
+> **2026-11-29, v2.0:** Aşağıdaki rapor v1.0 tasarımı içindir. v2.0'da yazı Orbitron Bold (üst yarım daire ALFA ROBOTICS, altta numara, sıfır çizgisiz), halka 8 pt, robot 264 pt. ALFA 202502 ve ALFA FRC 8084 için yeniden ölçülenler: görsel / yazı tipi / saydamlık / geçiş 0 (her biri 30 AI + PDF, 10 SVG; EPS yazı tipi listesi boş), CMYK dosyada RGB 0, tasarım farkı %0,000; boşluklar (kurt–robot / kurt–yazı / robot–yazı) 202502: 11,3 / 11,1 / 10,8 pt, 8084: 12,5 / 11,1 / 27,7 pt; rozet 52,05 mm. Baskıda denenmedi.
+
 Kapsam: `Yeniden Olusturulan/ALFA 202502 surum ailesi/` (86 dosya). Betikler: `aile_meb_denetim.py`, `denetim_1d.py`.
 
 ## 1. Çizim hatası

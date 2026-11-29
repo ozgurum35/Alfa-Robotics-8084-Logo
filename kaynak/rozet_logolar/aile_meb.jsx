@@ -1,17 +1,18 @@
-﻿// ALFA 202502 logo family in Illustrator from kaynak/tmp/rozet/aile_meb_data.jsx (aile_meb.py veri): same set and
+﻿// ALFA 202502 / ALFA FRC 8084 logo family ($.global.AILE = "meb" / "frc") in Illustrator from
+// kaynak/tmp/rozet/aile_<key>_data.jsx (aile_meb.py <key> veri): same set and
 // formats as the ALFA 8084 emblem family. .ai, .svg, .pdf (RGB), "Baski CMYK" .pdf; badge sheet also .eps.
 // Only documents made here are touched. Log: kaynak/tmp/rozet/aile_meb_log.txt
-var OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/ALFA 202502 surum ailesi/";
+var OUT, KEY = $.global.AILE;
 var TMP = "D:/CLAUDE/Alfa Logo/kaynak/tmp/rozet/";
 var MM = 72 / 25.4, EDGE = 12, MARGIN = 1.22;   // white edge on dark (2 % of the badge); square side / badge diameter
 var T0 = new Date().getTime(), CUR = [], DATA;
 
 function log(s) {
-    var f = new File(TMP + "aile_meb_log.txt"); f.encoding = "UTF-8"; f.open("a");
+    var f = new File(TMP + "aile_" + KEY + "_log.txt"); f.encoding = "UTF-8"; f.open("a");
     f.writeln(((new Date().getTime() - T0) / 1000).toFixed(0) + " s  " + s); f.close();
 }
 function load() {
-    var f = new File(TMP + "aile_meb_data.jsx"); f.encoding = "UTF-8"; f.open("r"); var t = f.read(); f.close();
+    var f = new File(TMP + "aile_" + KEY + "_data.jsx"); f.encoding = "UTF-8"; f.open("r"); var t = f.read(); f.close();
     eval(t); return D;
 }
 function color(name, cmyk) {
@@ -94,9 +95,9 @@ function save(d, dir, base, cmyk) {
 function family(d, kind, cmyk) {
     var R = DATA.R0, edge = kind == "Koyu zemin", dark = edge || kind == "Tek renk beyaz";
     back(d, edge, null, edge ? R + EDGE : R, cmyk);
-    save(d, "Logo/" + kind, "ALFA 202502 - Logo - " + kind, cmyk);
+    save(d, "Logo/" + kind, DATA.name + " - Logo - " + kind, cmyk);
     back(d, edge, dark ? "ALFA Lacivert" : "Beyaz", R * MARGIN, cmyk);
-    save(d, "Logo Kare/" + kind, "ALFA 202502 - Logo Kare - " + kind, cmyk);
+    save(d, "Logo Kare/" + kind, DATA.name + " - Logo Kare - " + kind, cmyk);
 }
 // the circuit layer drawn anew: the badge sheet has thicker tracks (1.8 pt)
 function badgeTracks(d, cmyk) {
@@ -120,7 +121,7 @@ function sheet(src, dark, cmyk) {
     for (var i = 0; i < items.length; i++) items[i].duplicate(tmp, ElementPlacement.PLACEATBEGINNING);
     var g = tmp.duplicate(LL, ElementPlacement.PLACEATEND); tmp.remove();
     app.activeDocument = d;
-    var sym = d.symbols.add(g); sym.name = "ALFA 202502 logo"; g.remove();
+    var sym = d.symbols.add(g); sym.name = DATA.name + " logo"; g.remove();
     var f = LOGO / (2 * (DATA.R0 + (dark ? EDGE : 0))) * 100, bg = color(dark ? "ALFA Lacivert" : "Beyaz", cmyk), grey;
     if (cmyk) { grey = new CMYKColor(); grey.cyan = grey.magenta = grey.yellow = 0; grey.black = 40; }
     else { grey = new RGBColor(); grey.red = grey.green = grey.blue = 150; }
@@ -133,7 +134,7 @@ function sheet(src, dark, cmyk) {
         k.filled = false; k.stroked = true; k.strokeWidth = 0.25; k.strokeColor = grey; k.name = "Kesim 70 mm";
     }
     K.locked = true;
-    var base = "ALFA 202502 - Rozet A4 70 mm - " + (dark ? "Lacivert zemin" : "Beyaz zemin");
+    var base = DATA.name + " - Rozet A4 70 mm - " + (dark ? "Lacivert zemin" : "Beyaz zemin");
     save(d, "Rozet A4", base, cmyk);
     if (cmyk) {
         var o = new EPSSaveOptions(); o.cmykPostScript = true; o.embedAllFonts = false; o.preview = EPSPreview.TRANSPARENTCOLORTIFF;
@@ -144,11 +145,11 @@ function sheet(src, dark, cmyk) {
     app.activeDocument = src;
 }
 
-var lf0 = new File(TMP + "aile_meb_log.txt"); if (lf0.exists) lf0.remove();
+var lf0 = new File(TMP + "aile_" + KEY + "_log.txt"); if (lf0.exists) lf0.remove();
 app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
 try {
+    DATA = load(); log("veri okundu"); OUT = "D:/CLAUDE/Alfa Logo/Yeniden Olusturulan/" + DATA.name + " surum ailesi/";
     new Folder(OUT).create(); new Folder(OUT + "Logo").create(); new Folder(OUT + "Logo Kare").create();
-    DATA = load(); log("veri okundu");
     for (var m = 0; m < 2; m++) {
         var cm = m == 1, d = drawColor(cm); log("cizildi " + (cm ? "CMYK" : "RGB"));
         family(d, "Renkli", cm); family(d, "Koyu zemin", cm); badgeTracks(d, cm); sheet(d, false, cm); sheet(d, true, cm); closeDoc(d);

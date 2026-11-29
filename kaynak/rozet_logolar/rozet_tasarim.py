@@ -471,6 +471,9 @@ def build(key):
     if key == "meb":                                        # redesigned (user 2026-11-29: layout 1D, rozet_yeni.py)
         import rozet_yeni
         return rozet_yeni.meb_badge()
+    if key == "frc":
+        import rozet_yeni
+        return rozet_yeni.frc_badge()
     art = Art({"meb": "MEB Robot Yarismasi - ALFA 202502", "alfa": "ALFA 8084 Rozet"}[key])
     ac = background(art, key)
     flag(art)
