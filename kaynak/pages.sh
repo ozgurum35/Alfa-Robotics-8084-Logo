@@ -8,6 +8,10 @@ SRC="$ROOT/Yeniden Olusturulan/$VER surum ailesi"
 TMP="$(mktemp -d)"
 cp -r "$SRC/." "$TMP/"
 cp "$SRC/ALFA 8084 - Logo Secici.html" "$TMP/index.html"
+# the ALFA 202502 logo: its own picker under /202502/
+mkdir -p "$TMP/202502"
+cp -r "$ROOT/Yeniden Olusturulan/ALFA 202502 surum ailesi/." "$TMP/202502/"
+cp "$TMP/202502/ALFA 202502 - Logo Secici.html" "$TMP/202502/index.html"
 touch "$TMP/.nojekyll"
 cd "$TMP"
 git init -q -b gh-pages
