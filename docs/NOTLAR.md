@@ -13,6 +13,7 @@
 ## Kalıcı kurallar
 - Her işlemden sonra (kullanıcı 2026-11-20): yeni / değişen çıktıda Logo Seçici (`secici.py <etiket>`), kılavuz (`kilavuz.py <etiket>`), ana ZIP, GitHub sürümü (yeni etiket, Latest), duvar kağıdı sürüm numarası, GitHub Pages (`kaynak/pages.sh`) güncellenir; güncel `v11.1.4`. Forma ve rozet işlerinde push / yayın yalnız kullanıcı komutuyla.
 - Her şey en son logoyla: sürüm tek yerde `kaynak/guncel_logo.py` (`VER`). Logo değişince duvar kağıtları dahil tüm setler yeniden üretilir.
+- Bütün logolar tek ZIP (kullanıcı 2026-11-29): `ALFA-Tum-Logolar.zip`, Latest ana sürümün (v11.1.4) varlığı; üç logodan biri değişince `kaynak/tum_zip.py` ile yeniden üretilip yüklenir. Ayrı ZIP'ler de durur.
 - Duvar kağıtları tek ZIP: `duvar-<logo etiketi>`, üretici `kaynak/duvar_zip.py`. Live Photo yapılmaz.
 - Rozet A4 ana logo ZIP'inin parçasıdır; ayrı rozet sürümü olmaz.
 - Depo public: `ozgurum35/Alfa-Robotics-8084-Logo`. Font lisans nedeniyle depoda yok; kişisel görseller ve FYEV eski dosyaları yayınlanmaz.

@@ -2,6 +2,8 @@
 
 FRC takımı ALFA Robotics 8084'ün kurtlu amblemi ve yazı logosunun parametrik Python betikleriyle yeniden çizimi. Çıktı Illustrator `.ai` (düzenlenebilir yollar, global renk örnekleri).
 
+**Bütün logoları indir (tek ZIP, 3 logo, 464 dosya):** [ALFA-Tum-Logolar.zip](https://github.com/ozgurum35/Alfa-Robotics-8084-Logo/releases/download/v11.1.4/ALFA-Tum-Logolar.zip)
+
 ## Klasörler
 - `ALFA LOGO-2026.ai`, `ALFA LOGO 2-2026.ai` – özgün dosyalar (dokunulmaz).
 - `Yeniden Olusturulan/` – üretilen sürümler. **Güncel logo: v11.1** (`ALFA 8084 - Amblem v11.1.ai`, `ALFA 8084 - Yazi Logo v11.1.ai`, hazır dosyalar `v11.1 surum ailesi/`). Eski sürümler karşılaştırma için durur. İndirmek için [Releases](https://github.com/ozgurum35/Alfa-Robotics-8084-Logo/releases) sayfasına bakın.
